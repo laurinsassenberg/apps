@@ -1195,7 +1195,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       setChip(); render();
     });
   });
-  $("fab").addEventListener("click", function () { setView(view === "basket" ? "catalog" : "basket"); });
+  $("fab").addEventListener("click", function () { if (view === "basket") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { setView("basket"); } });
   $("b-basket-back").addEventListener("click", function () { setView("catalog"); });
   $("overlay").addEventListener("click", function (e) {
     if (e.target === $("overlay") && sheetMode !== "done" && !sheetBusy) { closeSheet(sheetMode === "reserved"); }
