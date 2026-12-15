@@ -70,7 +70,6 @@ button.secondary {
   width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; margin-top: 12px;
   border: 1px solid #000000; border-radius: 12px; background: #ffffff; color: #000000;
 }
-#s-start button.primary { margin-top: 0; }
 button.link { background: none; border: 0; padding: 0; color: #000000; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 button.link:disabled { color: #8c8c8c; text-decoration: none; cursor: default; }
 .row { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; }
@@ -95,44 +94,15 @@ footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #e6e6e6; fon
 
   <section class="screen" id="s-start" hidden>
     <h1 data-step="1">Herzlich willkommen auf meinem Wunschzettel.</h1>
-    <p data-step="2">Du meldest Dich hier mit Deiner Mailadresse an und bekommst dafür einen Code per Mail. Ein Passwort brauchst Du nicht.</p>
+    <p data-step="2">Gib jetzt Deine Mailadresse ein. Du bekommst nach dem Anfordern einen Code per Mail, mit dem Du Dich anmeldest. Ein Passwort brauchst Du nicht.</p>
     <div data-step="3">
-      <button class="primary" id="b-go-new" type="button">Ich bin zum ersten Mal hier</button>
-      <button class="secondary" id="b-go-back" type="button">Ich war schon hier</button>
-    </div>
-  </section>
-
-  <section class="screen" id="s-new" hidden>
-    <h1>Schön, dass Du dabei bist.</h1>
-    <p>Drei Angaben, dann bekommst Du einen Code per Mail. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
-    <form id="f-new" novalidate>
-      <label for="new-name">Dein Name</label>
-      <input id="new-name" type="text" autocomplete="given-name" maxlength="40" placeholder="z. B. Anna" required>
-      <label for="new-word">Einladungswort</label>
-      <input id="new-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="aus Laurins Nachricht" required>
-      <label for="new-mail">Mailadresse</label>
-      <input id="new-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" required>
-      <button class="primary" id="b-new" type="submit">Code anfordern</button>
-      <div class="msg" id="m-new" role="status"></div>
-    </form>
-    <div class="row">
-      <button class="link" data-nav="s-start" type="button">Zurück</button>
-      <button class="link" data-nav="s-mail" type="button">Ich war schon hier</button>
-    </div>
-  </section>
-
-  <section class="screen" id="s-mail" hidden>
-    <h1>Willkommen zurück.</h1>
-    <p>Gib Deine Mailadresse ein. Du bekommst einen Code per Mail, mit dem Du Dich anmeldest.</p>
-    <form id="f-mail" novalidate>
-      <label for="mail">Mailadresse</label>
-      <input id="mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" required>
-      <button class="primary" id="b-mail" type="submit">Code anfordern</button>
-      <div class="msg" id="m-mail" role="status"></div>
-    </form>
-    <div class="row">
-      <button class="link" data-nav="s-start" type="button">Zurück</button>
-      <button class="link" data-nav="s-new" type="button">Ich bin zum ersten Mal hier</button>
+      <form id="f-mail" novalidate>
+        <label for="mail">Mailadresse</label>
+        <input id="mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" required>
+        <button class="primary" id="b-mail" type="submit">Code anfordern</button>
+        <div class="msg" id="m-mail" role="status"></div>
+      </form>
+      <p class="small">Zum ersten Mal hier? Dann halte bitte das Einladungswort für Deine Registrierung bereit.</p>
     </div>
   </section>
 
@@ -153,8 +123,8 @@ footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #e6e6e6; fon
   </section>
 
   <section class="screen" id="s-register" hidden>
-    <h1>Fast geschafft.</h1>
-    <p id="register-text">Du bist zum ersten Mal hier. Noch zwei Angaben, dann bist Du drin. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
+    <h1>Schön, dass Du dabei bist.</h1>
+    <p>Noch zwei Angaben für Deine Registrierung, dann bist Du drin. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
     <form id="f-register" novalidate>
       <label for="name">Dein Name</label>
       <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="z. B. Anna" required>
@@ -214,7 +184,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function $(id) { return document.getElementById(id); }
 
-  var screens = ["s-loading", "s-start", "s-new", "s-mail", "s-code", "s-register", "s-home", "s-blocked"];
+  var screens = ["s-loading", "s-start", "s-code", "s-register", "s-home", "s-blocked"];
   function show(id, noFocus) {
     screens.forEach(function (s) { $(s).hidden = (s !== id); });
     if (!noFocus) {
@@ -229,7 +199,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---- Zwischenstand merken ----
   // Auf dem Handy wechselt man fuer den Code in die Mail-App. Laedt der Browser die Seite danach neu,
   // soll man wieder beim Code landen und nichts doppelt eingeben muessen. Der Stand lebt nur in diesem Tab.
-  var pending = null; // { mail, name, word, from }
+  var pending = null; // { mail }
   function savePending() {
     try {
       if (pending) { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); }
@@ -399,28 +369,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
   }
 
-  // Nach erfolgreichem Code: Wer Name und Wort schon vorab eingegeben hat, wird ohne zweites Formular angelegt
+  // Nach erfolgreichem Code: bekannte Gaeste sind drin, neue bekommen das Formular fuer Name und Einladungswort
   function afterLogin() {
     return decide().then(function (id) {
-      if (id !== "s-register") { pending = null; savePending(); show(id); return; }
-      var name = pending && pending.name, word = pending && pending.word;
-      if (!name || !word) {
-        pending = null; savePending();
-        $("register-text").textContent = "Du bist zum ersten Mal hier. Noch zwei Angaben, dann bist Du drin. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.";
-        msg("m-register", "");
-        show("s-register");
-        return;
-      }
-      return registerProfile(name, word).then(function (result) {
-        pending = null; savePending();
-        if (result === "ok" || result === "exists") { return decide().then(function (next) { show(next); }); }
-        $("name").value = name;
-        $("word").value = "";
-        $("register-text").textContent = "Deine Mailadresse ist bestätigt. Es fehlt nur noch das richtige Einladungswort.";
-        show("s-register", true);
-        msg("m-register", registerMessage(result), true);
-        setTimeout(function () { $("word").focus(); }, 50);
-      });
+      pending = null; savePending();
+      if (id === "s-register") { msg("m-register", ""); }
+      show(id);
     });
   }
 
@@ -428,50 +382,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     db.auth.signOut().then(function () {
       pending = null; savePending();
       clearInterval(resendTimer);
-      ["m-new", "m-mail", "m-code", "m-register"].forEach(function (m) { msg(m, ""); });
+      ["m-mail", "m-code", "m-register"].forEach(function (m) { msg(m, ""); });
       $("code").value = "";
       show("s-start", true);
     });
   }
 
-  // ---- Start: Auswahl ----
-  $("b-go-new").addEventListener("click", function () { msg("m-new", ""); show("s-new"); });
-  $("b-go-back").addEventListener("click", function () { msg("m-mail", ""); show("s-mail"); });
-
-  Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"), function (b) {
-    b.addEventListener("click", function () {
-      var to = b.getAttribute("data-nav");
-      // Schon eingetippte Mailadresse beim Wechsel zwischen den beiden Wegen mitnehmen
-      if (to === "s-mail" && $("new-mail").value && !$("mail").value) { $("mail").value = $("new-mail").value; }
-      if (to === "s-new" && $("mail").value && !$("new-mail").value) { $("new-mail").value = $("mail").value; }
-      show(to, to === "s-start");
-    });
-  });
-
-  // ---- Weg 1: zum ersten Mal hier ----
-  $("f-new").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = $("new-name").value.trim();
-    var word = $("new-word").value.trim();
-    var mail = $("new-mail").value.trim().toLowerCase();
-    if (!name) { msg("m-new", "Bitte gib Deinen Namen ein.", true); $("new-name").focus(); return; }
-    if (!word) { msg("m-new", "Bitte gib das Einladungswort ein.", true); $("new-word").focus(); return; }
-    if (!validMail(mail)) { msg("m-new", "Bitte gib eine gültige Mailadresse ein.", true); $("new-mail").focus(); return; }
-    msg("m-new", "");
-    busy("b-new", true, "Wird gesendet …", "Code anfordern");
-    requestCode(mail).then(function (res) {
-      busy("b-new", false, "", "Code anfordern");
-      if (res.error) { msg("m-new", explain(res.error), true); return; }
-      pending = { mail: mail, name: name, word: word, from: "s-new" };
-      savePending();
-      showCodeScreen(true);
-    }).catch(function (err) {
-      busy("b-new", false, "", "Code anfordern");
-      msg("m-new", explain(err), true);
-    });
-  });
-
-  // ---- Weg 2: war schon hier ----
+  // ---- Mailadresse ----
   $("f-mail").addEventListener("submit", function (e) {
     e.preventDefault();
     var mail = $("mail").value.trim().toLowerCase();
@@ -481,7 +398,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     requestCode(mail).then(function (res) {
       busy("b-mail", false, "", "Code anfordern");
       if (res.error) { msg("m-mail", explain(res.error), true); return; }
-      pending = { mail: mail, from: "s-mail" };
+      pending = { mail: mail };
       savePending();
       showCodeScreen(true);
     }).catch(function (err) {
@@ -537,13 +454,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
 
   $("b-back").addEventListener("click", function () {
-    var from = (pending && pending.from) || "s-mail";
     clearInterval(resendTimer);
     pending = null; savePending();
-    show(from);
+    msg("m-mail", "");
+    show("s-start");
   });
 
-  // ---- Nachtraegliche Erstanmeldung (wer "war schon hier" gewaehlt hat, aber neu ist, oder ein falsches Wort hatte) ----
+  // ---- Erstanmeldung: Name und Einladungswort ----
   $("f-register").addEventListener("submit", function (e) {
     e.preventDefault();
     var name = $("name").value.trim();
