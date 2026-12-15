@@ -241,6 +241,17 @@ main.wide { padding-bottom: 96px; }
 .panel button.primary { margin: 10px 0 0; }
 .toolbtn svg { overflow: visible; }
 
+/* ---- Regler klappt zu Filtern | Sortieren auf ---- */
+.toolseg { position: relative; flex: none; display: flex; align-items: center; gap: 4px; width: 50px; height: 50px; border-radius: 999px; background: #f2f2f2; transition: width 240ms cubic-bezier(0.3, 0, 0.2, 1); }
+.toolseg.open { width: 102px; padding: 0 4px; }
+.toolseg .toolbtn { border: 0; background: none; }
+.toolbtn[hidden], .tooltab[hidden], #p-sort[hidden] { display: none; }
+.tooltab { position: relative; flex: none; width: 45px; height: 42px; border-radius: 999px; border: 0; background: none; color: #6c6c6c; display: flex; align-items: center; justify-content: center; padding: 0; animation: appear 220ms ease both; }
+.tooltab.on { background: #000000; color: #ffffff; }
+.tooltab .tooldot { top: 1px; right: 3px; width: 10px; height: 10px; border-color: #f2f2f2; }
+.tooltab.on .tooldot { border-color: #000000; }
+@media (prefers-reduced-motion: reduce) { .toolseg { transition: none; } .tooltab { animation: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -313,10 +324,20 @@ main.wide { padding-bottom: 96px; }
     <div id="v-catalog">
       <p id="home-intro"></p>
       <div class="tools" id="tools">
-        <button class="toolbtn" id="b-filter" type="button" aria-label="Filtern und sortieren" aria-haspopup="true" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2.500M10.500 4H21M3 12h10.500M18.500 12H21M3 20h4.500M12.500 20H21"/><circle cx="8" cy="4" r="2.500"/><circle cx="16" cy="12" r="2.500"/><circle cx="10" cy="20" r="2.500"/></svg>
-          <span class="tooldot" id="filter-dot" hidden></span>
-        </button>
+        <div class="toolseg" id="toolseg">
+          <button class="toolbtn" id="b-filter" type="button" aria-label="Filtern und sortieren" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2.500M10.500 4H21M3 12h10.500M18.500 12H21M3 20h4.500M12.500 20H21"/><circle cx="8" cy="4" r="2.500"/><circle cx="16" cy="12" r="2.500"/><circle cx="10" cy="20" r="2.500"/></svg>
+            <span class="tooldot" id="filter-dot" hidden></span>
+          </button>
+          <button class="tooltab" id="tab-filter" type="button" aria-label="Filtern" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500h16l-6.200 7.300v5.700l-3.600-1.800v-3.900z"/></svg>
+            <span class="tooldot" id="dot-filter" hidden></span>
+          </button>
+          <button class="tooltab" id="tab-sort" type="button" aria-label="Sortieren" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5M8 5L4.500 8.500M8 5l3.500 3.500M16 5v14M16 19l-3.500-3.500M16 19l3.500-3.500"/></svg>
+            <span class="tooldot" id="dot-sort" hidden></span>
+          </button>
+        </div>
         <label class="search">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg>
           <input id="q" type="search" placeholder="Geschenk suchen" aria-label="Geschenk suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -324,18 +345,20 @@ main.wide { padding-bottom: 96px; }
         </label>
         <div class="panel" id="filter-panel" hidden>
           <div id="p-filters">
-            <div class="ptitle">Anzeigen</div>
+            <div class="ptitle">Filtern</div>
             <button class="popt on" data-filter="all" type="button" role="radio">Alle</button>
             <button class="popt" data-filter="free" type="button" role="radio">Noch frei</button>
             <button class="popt" data-filter="join" type="button" role="radio">Mitschenken möglich</button>
             <button class="popt" data-filter="fav" type="button" role="radio">Meine Favoriten</button>
           </div>
+          <div id="p-sort">
           <div class="ptitle">Sortieren</div>
           <button class="popt on" data-sort="default" type="button" role="radio">Empfohlen</button>
           <button class="popt" data-sort="az" type="button" role="radio">Name, A bis Z</button>
           <button class="popt" data-sort="za" type="button" role="radio">Name, Z bis A</button>
           <button class="popt" data-sort="up" type="button" role="radio">Preis, niedrig bis hoch</button>
           <button class="popt" data-sort="down" type="button" role="radio">Preis, hoch bis niedrig</button>
+          </div>
           <button class="primary" id="b-filter-done" type="button">Fertig</button>
         </div>
       </div>
@@ -717,7 +740,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("home-intro").textContent = me.owner
       ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
       : "Suche Dir hier gerne aus, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
-    $("p-filters").hidden = me.owner;
     $("m-basket").hidden = me.owner;
     $("fab").hidden = me.owner;
     filter = "all"; sortBy = "default"; query = ""; $("q").value = ""; $("q-clear").hidden = true; closePanel(); tileError = {}; withdrawAsk = null; lastCount = -1;
@@ -746,8 +768,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       c.setAttribute("aria-checked", on ? "true" : "false");
     });
     $("filter-dot").hidden = (filter === "all" && sortBy === "default");
+    $("dot-filter").hidden = (filter === "all");
+    $("dot-sort").hidden = (sortBy === "default");
   }
-  function closePanel() { $("filter-panel").hidden = true; $("b-filter").setAttribute("aria-expanded", "false"); }
+  var panelTab = "filter";
+  function showTab(tab) {
+    panelTab = (me.owner || tab === "sort") ? "sort" : "filter";   // der Besitzer hat nichts zu filtern
+    $("tab-filter").classList.toggle("on", panelTab === "filter");
+    $("tab-sort").classList.toggle("on", panelTab === "sort");
+    $("p-filters").hidden = (panelTab !== "filter");
+    $("p-sort").hidden = (panelTab !== "sort");
+  }
+  function openPanel(tab) {
+    $("toolseg").classList.add("open");
+    $("b-filter").hidden = true;
+    $("tab-filter").hidden = me.owner;
+    $("tab-sort").hidden = false;
+    $("b-filter").setAttribute("aria-expanded", "true");
+    showTab(tab);
+    $("filter-panel").hidden = false;
+  }
+  function closePanel() {
+    $("filter-panel").hidden = true;
+    $("toolseg").classList.remove("open");
+    $("b-filter").hidden = false;
+    $("tab-filter").hidden = true;
+    $("tab-sort").hidden = true;
+    $("b-filter").setAttribute("aria-expanded", "false");
+  }
   function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 
   function loadCatalog() {
@@ -1271,12 +1319,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       setChip(); render();
     });
   });
-  $("b-filter").addEventListener("click", function (e) {
-    e.stopPropagation();
-    var open = $("filter-panel").hidden;
-    $("filter-panel").hidden = !open;
-    this.setAttribute("aria-expanded", open ? "true" : "false");
-  });
+  $("b-filter").addEventListener("click", function (e) { e.stopPropagation(); openPanel("filter"); });
+  $("tab-filter").addEventListener("click", function (e) { e.stopPropagation(); if (panelTab === "filter") { closePanel(); } else { showTab("filter"); } });
+  $("tab-sort").addEventListener("click", function (e) { e.stopPropagation(); if (panelTab === "sort") { closePanel(); } else { showTab("sort"); } });
   $("filter-panel").addEventListener("click", function (e) { e.stopPropagation(); });
   $("b-filter-done").addEventListener("click", closePanel);
   document.addEventListener("click", closePanel);
