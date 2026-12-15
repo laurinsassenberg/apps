@@ -1174,7 +1174,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var total = groups.reserved.length + groups.confirmed.length + groups.joined.length + groups.expired.length;
     $("basket-intro").textContent = total === 0
       ? "Du hast noch nichts ausgesucht."
-      : "Hier liegt alles, was Du reserviert oder zugesagt hast, und alles, woran Du Dich beteiligst. Reservierte Geschenke musst Du bitte innerhalb der angegebenen Zeit zusagen.";
+      : "Hier liegen alle Geschenke, die Du reserviert oder zugesagt hast, und alle, an denen Du Dich beteiligen möchtest. Reservierte Geschenke musst Du bitte innerhalb der angegebenen Zeit zusagen, sonst werden sie wieder für alle freigegeben.";
     [["reserved", "Reserviert, noch nicht zugesagt"], ["confirmed", "Verbindlich zugesagt"], ["joined", "Meine Beteiligungen"], ["expired", "Abgelaufen"]].forEach(function (g) {
       if (!groups[g[0]].length) { return; }
       list.appendChild(el("div", "bsec", g[1]));
