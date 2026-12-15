@@ -218,7 +218,7 @@ main.wide { padding-bottom: 96px; }
 
 /* ---- Filtern, Sortieren, Suchen ---- */
 .tools { position: relative; display: flex; gap: 10px; align-items: stretch; margin: 0 0 8px; max-width: 560px; }
-.toolbtn { position: relative; flex: none; width: 50px; height: 50px; border-radius: 50%; border: 1px solid #f2f2f2; background: #f2f2f2; color: #000000; display: flex; align-items: center; justify-content: center; padding: 0; }
+.toolbtn { position: relative; flex: none; width: 50px; height: 50px; border-radius: 50%; border: 1px solid #f2f2f2; background: #f2f2f2; color: #6c6c6c; display: flex; align-items: center; justify-content: center; padding: 0; }
 .toolbtn[aria-expanded="true"] { background: #000000; border-color: #000000; color: #ffffff; }
 .tooldot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #d6001c; border: 2px solid #ffffff; }
 .tooldot[hidden] { display: none; }
@@ -314,7 +314,7 @@ main.wide { padding-bottom: 96px; }
       <p id="home-intro"></p>
       <div class="tools" id="tools">
         <button class="toolbtn" id="b-filter" type="button" aria-label="Filtern und sortieren" aria-haspopup="true" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2.500M10.500 4H21M3 12h10.500M18.500 12H21M3 20h4.500M12.500 20H21"/><circle cx="8" cy="4" r="2.500"/><circle cx="16" cy="12" r="2.500"/><circle cx="10" cy="20" r="2.500"/></svg>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2.500M10.500 4H21M3 12h10.500M18.500 12H21M3 20h4.500M12.500 20H21"/><circle cx="8" cy="4" r="2.500"/><circle cx="16" cy="12" r="2.500"/><circle cx="10" cy="20" r="2.500"/></svg>
           <span class="tooldot" id="filter-dot" hidden></span>
         </button>
         <label class="search">
