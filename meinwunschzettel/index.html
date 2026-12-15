@@ -66,6 +66,11 @@ button.primary {
   border: 0; border-radius: 12px; background: #000000; color: #ffffff;
 }
 button.primary:disabled { background: #c8c8c8; cursor: default; }
+button.secondary {
+  width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; margin-top: 12px;
+  border: 1px solid #000000; border-radius: 12px; background: #ffffff; color: #000000;
+}
+#s-start button.primary { margin-top: 0; }
 button.link { background: none; border: 0; padding: 0; color: #000000; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 button.link:disabled { color: #8c8c8c; text-decoration: none; cursor: default; }
 .row { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; }
@@ -88,17 +93,46 @@ footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #e6e6e6; fon
     <p class="loading">Einen Moment …</p>
   </section>
 
-  <section class="screen" id="s-mail" hidden>
+  <section class="screen" id="s-start" hidden>
     <h1 data-step="1">Herzlich willkommen auf meinem Wunschzettel.</h1>
-    <p data-step="2">Gib jetzt Deine Mailadresse ein. Du bekommst nach dem Anfordern einen Code per Mail, mit dem Du Dich anmeldest. Ein Passwort brauchst Du nicht.</p>
+    <p data-step="2">Du meldest Dich hier mit Deiner Mailadresse an und bekommst dafür einen Code per Mail. Ein Passwort brauchst Du nicht.</p>
     <div data-step="3">
-      <form id="f-mail" novalidate>
-        <label for="mail">Mailadresse</label>
-        <input id="mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" required>
-        <button class="primary" id="b-mail" type="submit">Code anfordern</button>
-        <div class="msg" id="m-mail" role="status"></div>
-      </form>
-      <p class="small">Zum ersten Mal hier? Dann halte bitte das Einladungswort bereit.</p>
+      <button class="primary" id="b-go-new" type="button">Ich bin zum ersten Mal hier</button>
+      <button class="secondary" id="b-go-back" type="button">Ich war schon hier</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-new" hidden>
+    <h1>Schön, dass Du dabei bist.</h1>
+    <p>Drei Angaben, dann bekommst Du einen Code per Mail. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
+    <form id="f-new" novalidate>
+      <label for="new-name">Dein Name</label>
+      <input id="new-name" type="text" autocomplete="given-name" maxlength="40" placeholder="z. B. Anna" required>
+      <label for="new-word">Einladungswort</label>
+      <input id="new-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="aus Laurins Nachricht" required>
+      <label for="new-mail">Mailadresse</label>
+      <input id="new-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" required>
+      <button class="primary" id="b-new" type="submit">Code anfordern</button>
+      <div class="msg" id="m-new" role="status"></div>
+    </form>
+    <div class="row">
+      <button class="link" data-nav="s-start" type="button">Zurück</button>
+      <button class="link" data-nav="s-mail" type="button">Ich war schon hier</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-mail" hidden>
+    <h1>Willkommen zurück.</h1>
+    <p>Gib Deine Mailadresse ein. Du bekommst einen Code per Mail, mit dem Du Dich anmeldest.</p>
+    <form id="f-mail" novalidate>
+      <label for="mail">Mailadresse</label>
+      <input id="mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" required>
+      <button class="primary" id="b-mail" type="submit">Code anfordern</button>
+      <div class="msg" id="m-mail" role="status"></div>
+    </form>
+    <div class="row">
+      <button class="link" data-nav="s-start" type="button">Zurück</button>
+      <button class="link" data-nav="s-new" type="button">Ich bin zum ersten Mal hier</button>
     </div>
   </section>
 
@@ -119,8 +153,8 @@ footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #e6e6e6; fon
   </section>
 
   <section class="screen" id="s-register" hidden>
-    <h1>Schön, dass Du dabei bist.</h1>
-    <p>Noch zwei Angaben, dann bist Du drin. Den Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
+    <h1>Fast geschafft.</h1>
+    <p id="register-text">Du bist zum ersten Mal hier. Noch zwei Angaben, dann bist Du drin. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
     <form id="f-register" novalidate>
       <label for="name">Dein Name</label>
       <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="z. B. Anna" required>
@@ -172,6 +206,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var SUPABASE_URL = "https://gexyqeaddgxxaltajelr.supabase.co";
   var SUPABASE_KEY = "sb_publishable_8Xi2Fd4P90t-OcXMbGxkOw_uPlxrvAU";
   var RESEND_SECONDS = 60;
+  var PENDING_KEY = "wz_pending";
 
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
@@ -179,7 +214,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function $(id) { return document.getElementById(id); }
 
-  var screens = ["s-loading", "s-mail", "s-code", "s-register", "s-home", "s-blocked"];
+  var screens = ["s-loading", "s-start", "s-new", "s-mail", "s-code", "s-register", "s-home", "s-blocked"];
   function show(id, noFocus) {
     screens.forEach(function (s) { $(s).hidden = (s !== id); });
     if (!noFocus) {
@@ -190,6 +225,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+  // ---- Zwischenstand merken ----
+  // Auf dem Handy wechselt man fuer den Code in die Mail-App. Laedt der Browser die Seite danach neu,
+  // soll man wieder beim Code landen und nichts doppelt eingeben muessen. Der Stand lebt nur in diesem Tab.
+  var pending = null; // { mail, name, word, from }
+  function savePending() {
+    try {
+      if (pending) { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); }
+      else { sessionStorage.removeItem(PENDING_KEY); }
+    } catch (e) { /* Speicher nicht verfuegbar: dann eben ohne */ }
+  }
+  function loadPending() {
+    try {
+      var raw = sessionStorage.getItem(PENDING_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      return (p && p.mail) ? p : null;
+    } catch (e) { return null; }
+  }
 
   // ---- Einstiegsanimation ----
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,6 +302,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     b.textContent = on ? labelBusy : labelIdle;
   }
 
+  function validMail(mail) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail); }
+
   // Fehlermeldungen von Supabase in verstaendliches Deutsch uebersetzen
   function explain(error) {
     var code = (error && (error.code || error.error_code)) || "";
@@ -269,7 +324,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return "Das hat nicht geklappt. Versuch es bitte gleich noch einmal.";
   }
 
-  var currentMail = "";
   var resendTimer = null;
 
   function startResendCountdown() {
@@ -294,15 +348,48 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return db.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true } });
   }
 
-  // Feststellen, welcher Bildschirm dran ist: Anmeldung, Erstanmeldung, Startseite oder Sperrhinweis
+  function showCodeScreen(withCountdown) {
+    $("code-mail").textContent = pending.mail;
+    $("code").value = "";
+    msg("m-code", "");
+    show("s-code");
+    if (withCountdown) { startResendCountdown(); }
+    else { clearInterval(resendTimer); $("b-resend").disabled = false; $("b-resend").textContent = "Neuen Code senden"; }
+  }
+
+  // Profil mit Name und Einladungswort anlegen. Ergebnis: "ok", "wrong", "too_many", "closed", "exists" oder "error"
+  function registerProfile(name, word) {
+    return db.rpc("register_profile", { p_display_name: name, p_invite_word: word }).then(function (res) {
+      if (res.error) {
+        var m = res.error.message || "";
+        if (/too_many_attempts/.test(m)) { return "too_many"; }
+        if (/registration_closed/.test(m)) { return "closed"; }
+        if (/profile_exists/.test(m)) { return "exists"; }
+        return "error";
+      }
+      // Die Funktion meldet ein falsches Wort bewusst nicht als Fehler. Entscheidend ist, ob jetzt ein Profil existiert.
+      return db.from("profiles").select("display_name").maybeSingle().then(function (r) {
+        return r.data ? "ok" : "wrong";
+      });
+    }).catch(function () { return "error"; });
+  }
+
+  function registerMessage(result) {
+    if (result === "wrong") { return "Das Einladungswort stimmt nicht. Schau noch einmal in Laurins Nachricht."; }
+    if (result === "too_many") { return "Zu viele Fehlversuche. Melde Dich bitte direkt bei Laurin, er schaltet Dich wieder frei."; }
+    if (result === "closed") { return "Die Anmeldung ist noch nicht geöffnet. Versuch es bitte später noch einmal."; }
+    return "Das hat nicht geklappt. Versuch es bitte gleich noch einmal.";
+  }
+
+  // Feststellen, welcher Bildschirm dran ist: Start, Erstanmeldung, Startseite oder Sperrhinweis
   function decide() {
     return db.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
-      if (!session) { return "s-mail"; }
+      if (!session) { return "s-start"; }
       return db.from("profiles").select("display_name,is_blocked").maybeSingle().then(function (r) {
         if (r.error) {
           // Sitzung ungueltig oder Konto geloescht: sauber abmelden
-          return db.auth.signOut().then(function () { return "s-mail"; });
+          return db.auth.signOut().then(function () { return "s-start"; });
         }
         if (!r.data) { return "s-register"; }
         if (r.data.is_blocked) { return "s-blocked"; }
@@ -312,62 +399,113 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
   }
 
-  function route() {
-    return decide().then(function (id) { show(id); });
+  // Nach erfolgreichem Code: Wer Name und Wort schon vorab eingegeben hat, wird ohne zweites Formular angelegt
+  function afterLogin() {
+    return decide().then(function (id) {
+      if (id !== "s-register") { pending = null; savePending(); show(id); return; }
+      var name = pending && pending.name, word = pending && pending.word;
+      if (!name || !word) {
+        pending = null; savePending();
+        $("register-text").textContent = "Du bist zum ersten Mal hier. Noch zwei Angaben, dann bist Du drin. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.";
+        msg("m-register", "");
+        show("s-register");
+        return;
+      }
+      return registerProfile(name, word).then(function (result) {
+        pending = null; savePending();
+        if (result === "ok" || result === "exists") { return decide().then(function (next) { show(next); }); }
+        $("name").value = name;
+        $("word").value = "";
+        $("register-text").textContent = "Deine Mailadresse ist bestätigt. Es fehlt nur noch das richtige Einladungswort.";
+        show("s-register", true);
+        msg("m-register", registerMessage(result), true);
+        setTimeout(function () { $("word").focus(); }, 50);
+      });
+    });
   }
 
   function logout() {
     db.auth.signOut().then(function () {
-      currentMail = "";
+      pending = null; savePending();
+      clearInterval(resendTimer);
+      ["m-new", "m-mail", "m-code", "m-register"].forEach(function (m) { msg(m, ""); });
       $("code").value = "";
-      msg("m-mail", ""); msg("m-code", ""); msg("m-register", "");
-      show("s-mail");
+      show("s-start", true);
     });
   }
 
-  // ---- Schritt 1: Mailadresse ----
+  // ---- Start: Auswahl ----
+  $("b-go-new").addEventListener("click", function () { msg("m-new", ""); show("s-new"); });
+  $("b-go-back").addEventListener("click", function () { msg("m-mail", ""); show("s-mail"); });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"), function (b) {
+    b.addEventListener("click", function () {
+      var to = b.getAttribute("data-nav");
+      // Schon eingetippte Mailadresse beim Wechsel zwischen den beiden Wegen mitnehmen
+      if (to === "s-mail" && $("new-mail").value && !$("mail").value) { $("mail").value = $("new-mail").value; }
+      if (to === "s-new" && $("mail").value && !$("new-mail").value) { $("new-mail").value = $("mail").value; }
+      show(to, to === "s-start");
+    });
+  });
+
+  // ---- Weg 1: zum ersten Mal hier ----
+  $("f-new").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("new-name").value.trim();
+    var word = $("new-word").value.trim();
+    var mail = $("new-mail").value.trim().toLowerCase();
+    if (!name) { msg("m-new", "Bitte gib Deinen Namen ein.", true); $("new-name").focus(); return; }
+    if (!word) { msg("m-new", "Bitte gib das Einladungswort ein.", true); $("new-word").focus(); return; }
+    if (!validMail(mail)) { msg("m-new", "Bitte gib eine gültige Mailadresse ein.", true); $("new-mail").focus(); return; }
+    msg("m-new", "");
+    busy("b-new", true, "Wird gesendet …", "Code anfordern");
+    requestCode(mail).then(function (res) {
+      busy("b-new", false, "", "Code anfordern");
+      if (res.error) { msg("m-new", explain(res.error), true); return; }
+      pending = { mail: mail, name: name, word: word, from: "s-new" };
+      savePending();
+      showCodeScreen(true);
+    }).catch(function (err) {
+      busy("b-new", false, "", "Code anfordern");
+      msg("m-new", explain(err), true);
+    });
+  });
+
+  // ---- Weg 2: war schon hier ----
   $("f-mail").addEventListener("submit", function (e) {
     e.preventDefault();
     var mail = $("mail").value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
-      msg("m-mail", "Bitte gib eine gültige Mailadresse ein.", true);
-      return;
-    }
+    if (!validMail(mail)) { msg("m-mail", "Bitte gib eine gültige Mailadresse ein.", true); return; }
     msg("m-mail", "");
     busy("b-mail", true, "Wird gesendet …", "Code anfordern");
     requestCode(mail).then(function (res) {
       busy("b-mail", false, "", "Code anfordern");
       if (res.error) { msg("m-mail", explain(res.error), true); return; }
-      currentMail = mail;
-      $("code-mail").textContent = mail;
-      $("code").value = "";
-      msg("m-code", "");
-      show("s-code");
-      startResendCountdown();
+      pending = { mail: mail, from: "s-mail" };
+      savePending();
+      showCodeScreen(true);
     }).catch(function (err) {
       busy("b-mail", false, "", "Code anfordern");
       msg("m-mail", explain(err), true);
     });
   });
 
-  // ---- Schritt 2: Code ----
+  // ---- Code ----
   function submitCode() {
     var token = $("code").value.replace(/\D/g, "");
-    if (token.length !== 6) {
-      msg("m-code", "Der Code hat sechs Ziffern.", true);
-      return;
-    }
+    if (!pending) { show("s-start", true); return; }
+    if (token.length !== 6) { msg("m-code", "Der Code hat sechs Ziffern.", true); return; }
     msg("m-code", "");
     busy("b-code", true, "Wird geprüft …", "Anmelden");
-    db.auth.verifyOtp({ email: currentMail, token: token, type: "email" }).then(function (res) {
-      busy("b-code", false, "", "Anmelden");
+    db.auth.verifyOtp({ email: pending.mail, token: token, type: "email" }).then(function (res) {
       if (res.error) {
+        busy("b-code", false, "", "Anmelden");
         msg("m-code", explain(res.error), true);
         $("code").select();
         return;
       }
       clearInterval(resendTimer);
-      return route();
+      return afterLogin().then(function () { busy("b-code", false, "", "Anmelden"); });
     }).catch(function (err) {
       busy("b-code", false, "", "Anmelden");
       msg("m-code", explain(err), true);
@@ -383,10 +521,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
 
   $("b-resend").addEventListener("click", function () {
-    if (!currentMail) { show("s-mail"); return; }
+    if (!pending) { show("s-start", true); return; }
     msg("m-code", "");
     $("b-resend").disabled = true;
-    requestCode(currentMail).then(function (res) {
+    requestCode(pending.mail).then(function (res) {
       if (res.error) {
         msg("m-code", explain(res.error), true);
         $("b-resend").disabled = false;
@@ -399,12 +537,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
 
   $("b-back").addEventListener("click", function () {
+    var from = (pending && pending.from) || "s-mail";
     clearInterval(resendTimer);
-    msg("m-mail", "");
-    show("s-mail");
+    pending = null; savePending();
+    show(from);
   });
 
-  // ---- Schritt 3: Erstanmeldung mit Name und Einladungswort ----
+  // ---- Nachtraegliche Erstanmeldung (wer "war schon hier" gewaehlt hat, aber neu ist, oder ein falsches Wort hatte) ----
   $("f-register").addEventListener("submit", function (e) {
     e.preventDefault();
     var name = $("name").value.trim();
@@ -413,31 +552,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!word) { msg("m-register", "Bitte gib das Einladungswort ein.", true); return; }
     msg("m-register", "");
     busy("b-register", true, "Wird geprüft …", "Weiter");
-    db.rpc("register_profile", { p_display_name: name, p_invite_word: word }).then(function (res) {
-      if (res.error) {
-        busy("b-register", false, "", "Weiter");
-        var m = res.error.message || "";
-        if (/too_many_attempts/.test(m)) {
-          msg("m-register", "Zu viele Fehlversuche. Melde Dich bitte direkt bei Laurin, er schaltet Dich wieder frei.", true);
-        } else if (/registration_closed/.test(m)) {
-          msg("m-register", "Die Anmeldung ist noch nicht geöffnet. Versuch es bitte später noch einmal.", true);
-        } else if (/profile_exists/.test(m)) {
-          route();
-        } else {
-          msg("m-register", explain(res.error), true);
-        }
-        return;
-      }
-      // Die Funktion meldet ein falsches Wort bewusst nicht als Fehler. Entscheidend ist, ob jetzt ein Profil existiert.
-      return db.from("profiles").select("display_name").maybeSingle().then(function (r) {
-        busy("b-register", false, "", "Weiter");
-        if (r.data) { route(); return; }
-        msg("m-register", "Das Einladungswort stimmt nicht. Schau noch einmal in Laurins Nachricht.", true);
-        $("word").select();
-      });
-    }).catch(function (err) {
+    registerProfile(name, word).then(function (result) {
       busy("b-register", false, "", "Weiter");
-      msg("m-register", explain(err), true);
+      if (result === "ok" || result === "exists") { return decide().then(function (next) { show(next); }); }
+      msg("m-register", registerMessage(result), true);
+      if (result === "wrong") { $("word").select(); }
     });
   });
 
@@ -445,12 +564,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   $("b-logout-reg").addEventListener("click", logout);
   $("b-logout-blocked").addEventListener("click", logout);
 
-  // Start: Animation und Anmeldestatus laufen gleichzeitig, der Inhalt folgt, sobald die Kopfzeile steht
-  var target = decide().catch(function () { return "s-mail"; });
+  // ---- Start: Animation und Anmeldestatus laufen gleichzeitig, der Inhalt folgt, sobald die Kopfzeile steht ----
+  var target = decide().catch(function () { return "s-start"; });
   playHeader().then(function () { return target; }).then(function (id) {
+    var saved = loadPending();
+    if (id === "s-start" && saved) {
+      // Rueckkehr aus der Mail-App nach einem Neuladen: direkt weiter beim Code
+      pending = saved;
+      endIntro();
+      showCodeScreen(false);
+      return;
+    }
+    if (id === "s-register") { msg("m-register", ""); }
     show(id, true);
     return playContent(id);
-  }).catch(function () { endIntro(); show("s-mail", true); });
+  }).catch(function () { endIntro(); show("s-start", true); });
 })();
 
 </script>
