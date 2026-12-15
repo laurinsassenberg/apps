@@ -654,7 +654,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function picInto(box, w) {
     var img = safeUrl(w.image_url);
     if (img) {
-      var i = el("img"); i.src = img; i.alt = ""; i.loading = "lazy";
+      var i = el("img"); i.alt = ""; i.loading = "lazy"; i.referrerPolicy = "no-referrer";
+      // Liefert der Shop das Bild nicht (mehr) aus, bleibt der Platzhalter
+      i.addEventListener("error", function () { i.replaceWith(el("span", "ph", (w.title || "?").trim().charAt(0).toUpperCase())); });
+      i.src = img;
       box.appendChild(i);
     } else {
       box.appendChild(el("span", "ph", (w.title || "?").trim().charAt(0).toUpperCase()));
