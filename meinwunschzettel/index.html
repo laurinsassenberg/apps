@@ -18,7 +18,7 @@ body {
   -webkit-font-smoothing: antialiased;
   padding: 40px 20px 32px;
 }
-main { width: 100%; max-width: 440px; margin: 0 auto; min-height: calc(100vh - 72px); display: flex; flex-direction: column; }
+main { width: 100%; max-width: 440px; transition: max-width 0s; margin: 0 auto; min-height: calc(100vh - 72px); display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; height: 40px; margin-bottom: 56px; }
 .emblem { display: block; height: 40px; width: auto; flex: none; transform-origin: center center; will-change: transform, opacity; }
 .wordclip { display: block; overflow: hidden; margin-left: 8.5px; height: 40px; }
@@ -78,6 +78,41 @@ button.link:disabled { color: #8c8c8c; text-decoration: none; cursor: default; }
 .strong { color: #000000; font-weight: 700; }
 footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #e6e6e6; font-size: 12px; line-height: 1.6; color: #8c8c8c; }
 .loading { color: #8c8c8c; font-size: 15px; }
+
+/* ---- Katalog ---- */
+main.wide { max-width: 1040px; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: -28px 0 36px; font-size: 14px; color: #8c8c8c; }
+#s-home > p { max-width: 560px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chip { font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 999px; border: 1px solid #d0d0d0; background: #ffffff; color: #000000; }
+.chip.on { background: #000000; border-color: #000000; color: #ffffff; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+@media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+.tile { display: flex; flex-direction: column; border: 1px solid #e6e6e6; border-radius: 16px; overflow: hidden; background: #ffffff; }
+.tile .pic { position: relative; aspect-ratio: 4 / 3; background: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+.tile .pic img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 16px; }
+.tile .pic .ph { font-family: "Cardo", Georgia, serif; font-size: 64px; line-height: 1; color: #d0d0d0; }
+.tile .badge { position: absolute; left: 12px; top: 12px; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #000000; color: #ffffff; }
+.tile .badge.soft { background: #ffffff; color: #000000; border: 1px solid #000000; }
+.tile .body { padding: 18px 18px 0; flex: 1; }
+.tile .cat { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8c8c8c; }
+.tile h2 { font-size: 19px; line-height: 1.25; font-weight: 700; margin: 6px 0 8px; }
+.tile .desc { font-size: 14px; line-height: 1.55; color: #3c3c3c; margin: 0 0 14px; }
+.tile .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.tile .price { font-size: 17px; font-weight: 700; }
+.tile .shop { font-size: 14px; color: #000000; text-underline-offset: 3px; }
+.tile .who { font-size: 13px; line-height: 1.5; color: #3c3c3c; margin: 12px 0 0; }
+.tile .actions { padding: 16px 18px 18px; }
+.tile .actions button.primary, .tile .actions button.secondary { margin-top: 0; }
+.tile .actions .row { margin-top: 12px; }
+.tile .confirm { background: #f5f5f5; border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; color: #3c3c3c; }
+.tile .confirm label { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-size: 14px; color: #000000; }
+.tile .confirm input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 1px 0 0; padding: 0; border-radius: 4px; -webkit-appearance: auto; appearance: auto; accent-color: #000000; }
+.tile .confirm button.primary { margin-top: 14px; }
+.tile .confirm .row { margin-top: 12px; justify-content: center; }
+.tile.taken .pic img, .tile.taken .pic .ph, .tile.taken .body { opacity: 0.4; }
+.tile .tmsg { font-size: 13px; line-height: 1.5; color: #b00020; margin-top: 10px; }
 
 </style>
 </head>
@@ -139,11 +174,20 @@ footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #e6e6e6; fon
   </section>
 
   <section class="screen" id="s-home" hidden>
-    <h1>Hallo <span id="home-name"></span>.</h1>
-    <p>Du bist angemeldet. Der Wunschzettel öffnet in Kürze, schau bald wieder vorbei.</p>
-    <div class="row">
+    <div class="topbar">
+      <span class="hello">Hallo <span id="home-name"></span>.</span>
       <button class="link" id="b-logout" type="button">Abmelden</button>
     </div>
+    <h1>Mein Wunschzettel.</h1>
+    <p id="home-intro"></p>
+    <div class="chips" id="chips">
+      <button class="chip on" data-filter="all" type="button">Alle</button>
+      <button class="chip" data-filter="free" type="button">Noch frei</button>
+      <button class="chip" data-filter="mine" type="button">Meine Geschenke</button>
+    </div>
+    <div class="msg" id="m-home" role="status"></div>
+    <div class="grid" id="grid"></div>
+    <p class="small" id="grid-empty" hidden></p>
   </section>
 
   <section class="screen" id="s-blocked" hidden>
@@ -187,6 +231,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var screens = ["s-loading", "s-start", "s-code", "s-register", "s-home", "s-blocked"];
   function show(id, noFocus) {
     screens.forEach(function (s) { $(s).hidden = (s !== id); });
+    document.querySelector("main").classList.toggle("wide", id === "s-home");
+    if (id === "s-home") { enterHome(); }
     if (!noFocus) {
       var first = $(id).querySelector("input");
       if (first) { setTimeout(function () { first.focus(); }, 50); }
@@ -219,10 +265,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function endIntro() { document.body.classList.remove("intro"); }
 
+  var returning = false;
+  try { returning = !!localStorage.getItem("sb-gexyqeaddgxxaltajelr-auth-token"); } catch (e) { returning = false; }
+
   // Kreis mit L erscheint in der Bildschirmmitte, faehrt in die Kopfzeile, dann gleitet der Schriftzug ein
   function playHeader() {
     var emblem = $("emblem"), wordmark = $("wordmark"), footer = $("footer");
     if (reduceMotion) { endIntro(); return Promise.resolve(); }
+    if (returning) {
+      // Wer schon angemeldet ist, bekommt nur ein kurzes Einblenden statt der ganzen Begruessung
+      emblem.classList.add("fade", "on"); wordmark.classList.add("on"); footer.classList.add("on");
+      return wait(350);
+    }
     var ready = emblem.decode ? emblem.decode().catch(function () {}) : Promise.resolve();
     return ready.then(function () {
       var r = emblem.getBoundingClientRect();
@@ -356,13 +410,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return db.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
       if (!session) { return "s-start"; }
-      return db.from("profiles").select("display_name,is_blocked").maybeSingle().then(function (r) {
+      return db.from("profiles").select("display_name,is_blocked,is_owner").maybeSingle().then(function (r) {
         if (r.error) {
           // Sitzung ungueltig oder Konto geloescht: sauber abmelden
           return db.auth.signOut().then(function () { return "s-start"; });
         }
         if (!r.data) { return "s-register"; }
         if (r.data.is_blocked) { return "s-blocked"; }
+        me = { name: r.data.display_name, owner: !!r.data.is_owner };
         $("home-name").textContent = r.data.display_name;
         return "s-home";
       });
@@ -377,6 +432,244 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       show(id);
     });
   }
+
+  // ================= Katalog =================
+  var me = { name: "", owner: false };
+  var wishes = [];      // sichtbare Wuensche
+  var status = {};      // wish_id -> { state, participants, mine, names }
+  var filter = "all";
+  var openConfirm = null; // wish_id, dessen Bestaetigung gerade offen ist
+  var tileError = {};   // wish_id -> Meldung
+
+  var euro = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  function priceText(p) {
+    if (p === null || p === undefined) { return "Preis offen"; }
+    return "ca. " + euro.format(Math.max(1, Math.round(Number(p)))) + " €";
+  }
+
+  function shopLabel(url) {
+    try {
+      var host = new URL(url).hostname.replace(/^www\./, "");
+      if (/amazon\.|amzn\./.test(host)) { return "Bei Amazon ansehen"; }
+      return "Bei " + host + " ansehen";
+    } catch (e) { return null; }
+  }
+  function safeUrl(url) { return /^https?:\/\//i.test(url || "") ? url : null; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+
+  function joinNames(names) {
+    if (!names || !names.length) { return ""; }
+    if (names.length === 1) { return names[0]; }
+    return names.slice(0, -1).join(", ") + " und " + names[names.length - 1];
+  }
+
+  function enterHome() {
+    $("home-intro").textContent = me.owner
+      ? "So sehen Deine Gäste den Wunschzettel. Wer was zugesagt hat, bleibt für Dich unsichtbar."
+      : "Such Dir aus, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
+    $("chips").hidden = me.owner;
+    filter = "all"; openConfirm = null; tileError = {};
+    setChip();
+    loadCatalog();
+  }
+
+  function setChip() {
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
+      c.classList.toggle("on", c.getAttribute("data-filter") === filter);
+    });
+  }
+
+  function loadCatalog() {
+    var w = db.from("wishes").select("id,title,category,description,price_eur,image_url,shop_url,sort_order").order("sort_order").order("title");
+    var s = me.owner ? Promise.resolve({ data: [] }) : db.rpc("get_wish_status");
+    return Promise.all([w, s]).then(function (res) {
+      if (res[0].error) { msg("m-home", "Die Wünsche konnten nicht geladen werden. Lade die Seite bitte neu.", true); return; }
+      msg("m-home", "");
+      wishes = res[0].data || [];
+      status = {};
+      ((res[1] && res[1].data) || []).forEach(function (r) { status[r.wish_id] = r; });
+      render();
+    }).catch(function () {
+      msg("m-home", "Keine Verbindung. Prüf bitte Dein Internet und lade die Seite neu.", true);
+    });
+  }
+
+  function stateOf(w) {
+    var st = status[w.id];
+    if (!st) { return { kind: "free" }; }
+    return { kind: st.state === "mitschenken" ? "join" : "taken", mine: !!st.mine, participants: st.participants, names: st.names || [] };
+  }
+
+  function render() {
+    var grid = $("grid");
+    grid.textContent = "";
+    var shown = wishes.filter(function (w) {
+      var st = stateOf(w);
+      if (filter === "free") { return st.kind === "free" || (st.kind === "join" && !st.mine); }
+      if (filter === "mine") { return !!st.mine; }
+      return true;
+    });
+    shown.forEach(function (w) { grid.appendChild(tile(w)); });
+    var empty = $("grid-empty");
+    empty.hidden = shown.length > 0;
+    if (!shown.length) {
+      empty.textContent = filter === "mine" ? "Du hast noch nichts zugesagt."
+        : filter === "free" ? "Im Moment ist alles vergeben."
+        : "Hier stehen bald meine Wünsche.";
+    }
+  }
+
+  function tile(w) {
+    var st = me.owner ? { kind: "free" } : stateOf(w);
+    var dimmed = st.kind === "taken" && !st.mine;
+    var t = el("article", "tile" + (dimmed ? " taken" : ""));
+
+    var pic = el("div", "pic");
+    var img = safeUrl(w.image_url);
+    if (img) {
+      var i = el("img"); i.src = img; i.alt = w.title; i.loading = "lazy";
+      pic.appendChild(i);
+    } else {
+      pic.appendChild(el("span", "ph", (w.title || "?").trim().charAt(0).toUpperCase()));
+    }
+    if (!me.owner) {
+      if (st.mine) { pic.appendChild(el("span", "badge", "Von Dir zugesagt")); }
+      else if (st.kind === "taken") { pic.appendChild(el("span", "badge", "Vergeben")); }
+      else if (st.kind === "join") { pic.appendChild(el("span", "badge soft", "Mitschenken erwünscht")); }
+    }
+    t.appendChild(pic);
+
+    var body = el("div", "body");
+    if (w.category) { body.appendChild(el("div", "cat", w.category)); }
+    body.appendChild(el("h2", "", w.title));
+    if (w.description) { body.appendChild(el("p", "desc", w.description)); }
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "price", priceText(w.price_eur)));
+    var url = safeUrl(w.shop_url), label = url && shopLabel(url);
+    if (url && label) {
+      var a = el("a", "shop", label);
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      meta.appendChild(a);
+    }
+    body.appendChild(meta);
+    if (!me.owner && st.kind === "join" && st.names.length) {
+      var others = st.names;
+      body.appendChild(el("p", "who", st.mine
+        ? (st.participants > 1 ? "Ihr schenkt gemeinsam: " + joinNames(others) + "." : "Andere können sich bei Dir beteiligen.")
+        : joinNames(others) + (others.length > 1 ? " schenken das gemeinsam und freuen sich über weitere Beteiligung." : " schenkt das und freut sich über Beteiligung.")));
+    }
+    t.appendChild(body);
+
+    var actions = el("div", "actions");
+    if (!me.owner) { fillActions(actions, w, st); }
+    if (tileError[w.id]) { actions.appendChild(el("div", "tmsg", tileError[w.id])); }
+    t.appendChild(actions);
+    return t;
+  }
+
+  function button(cls, text, onClick) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function fillActions(box, w, st) {
+    var confirming = openConfirm === w.id;
+
+    if (st.kind === "free") {
+      if (!confirming) {
+        box.appendChild(button("primary", "Das schenke ich", function () { openConfirm = w.id; tileError = {}; render(); }));
+        return;
+      }
+      var c = el("div", "confirm");
+      c.appendChild(el("div", "", "Verbindlich zusagen? Die anderen Gäste sehen den Wunsch danach als vergeben. Du kannst die Zusage später zurücknehmen."));
+      var lab = el("label");
+      var cb = el("input"); cb.type = "checkbox";
+      lab.appendChild(cb);
+      lab.appendChild(el("span", "", "Andere dürfen sich beteiligen"));
+      c.appendChild(lab);
+      c.appendChild(button("primary", "Ja, das schenke ich", function () { act(w, "pledge_wish", { p_wish_id: w.id, p_allow_join: cb.checked }, this); }));
+      var r = el("div", "row"); r.appendChild(button("link", "Abbrechen", function () { openConfirm = null; render(); })); c.appendChild(r);
+      box.appendChild(c);
+      return;
+    }
+
+    if (st.mine) {
+      if (confirming) {
+        var c2 = el("div", "confirm");
+        c2.appendChild(el("div", "", st.participants > 1
+          ? "Zusage zurücknehmen? Die anderen bleiben dabei, der Wunsch bleibt vergeben."
+          : "Zusage zurücknehmen? Der Wunsch ist danach wieder für alle frei."));
+        c2.appendChild(button("primary", "Ja, zurücknehmen", function () { act(w, "withdraw_pledge", { p_wish_id: w.id }, this); }));
+        var r2 = el("div", "row"); r2.appendChild(button("link", "Abbrechen", function () { openConfirm = null; render(); })); c2.appendChild(r2);
+        box.appendChild(c2);
+        return;
+      }
+      if (st.participants === 1) {
+        var open = st.kind === "join";
+        box.appendChild(button("secondary", open ? "Mitschenken wieder schließen" : "Mitschenken erlauben", function () {
+          act(w, "set_pledge_join", { p_wish_id: w.id, p_allow_join: !open }, this);
+        }));
+      }
+      var r3 = el("div", "row");
+      r3.style.justifyContent = "center";
+      r3.appendChild(button("link", "Zusage zurücknehmen", function () { openConfirm = w.id; tileError = {}; render(); }));
+      box.appendChild(r3);
+      return;
+    }
+
+    if (st.kind === "join") {
+      if (!confirming) {
+        box.appendChild(button("primary", "Ich beteilige mich", function () { openConfirm = w.id; tileError = {}; render(); }));
+        return;
+      }
+      var c3 = el("div", "confirm");
+      c3.appendChild(el("div", "", "Verbindlich beteiligen? Den Betrag klärt Ihr direkt untereinander, am besten sprichst Du " + joinNames(st.names) + " an."));
+      c3.appendChild(button("primary", "Ja, ich beteilige mich", function () { act(w, "pledge_wish", { p_wish_id: w.id, p_allow_join: true }, this); }));
+      var r4 = el("div", "row"); r4.appendChild(button("link", "Abbrechen", function () { openConfirm = null; render(); })); c3.appendChild(r4);
+      box.appendChild(c3);
+    }
+  }
+
+  function act(w, fn, args, btn) {
+    if (btn) { btn.disabled = true; }
+    db.rpc(fn, args).then(function (res) {
+      openConfirm = null;
+      tileError = {};
+      if (res.error) {
+        var m = res.error.message || "";
+        tileError[w.id] = /wish_taken/.test(m) ? "Da war jemand schneller, der Wunsch ist inzwischen vergeben."
+          : /already_pledged/.test(m) ? "Das hast Du bereits zugesagt."
+          : /has_joiners/.test(m) ? "Es hat sich schon jemand beteiligt, deshalb lässt sich das Mitschenken nicht mehr schließen."
+          : /wish_not_found/.test(m) ? "Diesen Wunsch gibt es nicht mehr."
+          : "Das hat nicht geklappt. Versuch es bitte noch einmal.";
+      }
+      return loadCatalog();
+    }).catch(function () {
+      tileError[w.id] = "Keine Verbindung. Versuch es bitte noch einmal.";
+      render();
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
+    c.addEventListener("click", function () {
+      filter = c.getAttribute("data-filter");
+      openConfirm = null; tileError = {};
+      setChip(); render();
+    });
+  });
+
+  // Wer die Seite laenger offen hat, bekommt beim Zurueckkehren den aktuellen Stand
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !$("s-home").hidden && openConfirm === null) { loadCatalog(); }
+  });
 
   function logout() {
     db.auth.signOut().then(function () {
