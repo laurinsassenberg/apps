@@ -216,6 +216,30 @@ main.wide { padding-bottom: 96px; }
 .tile .heart.on svg { fill: currentColor; }
 .tile .heart.beat svg { animation: pop 380ms ease; }
 
+/* ---- Filtern, Sortieren, Suchen ---- */
+.tools { position: relative; display: flex; gap: 10px; align-items: stretch; margin: 0 0 8px; max-width: 560px; }
+.toolbtn { position: relative; flex: none; width: 50px; height: 50px; border-radius: 12px; border: 1px solid #d0d0d0; background: #ffffff; color: #000000; display: flex; align-items: center; justify-content: center; padding: 0; }
+.toolbtn[aria-expanded="true"] { background: #000000; border-color: #000000; color: #ffffff; }
+.tooldot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: #d6001c; border: 2px solid #ffffff; }
+.tooldot[hidden] { display: none; }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; margin: 0; padding: 0 8px 0 14px; border: 1px solid #d0d0d0; border-radius: 12px; background: #ffffff; color: #8c8c8c; cursor: text; }
+.search:focus-within { border-color: #000000; box-shadow: inset 0 0 0 1px #000000; color: #000000; }
+.search svg { flex: none; }
+.search input { flex: 1; min-width: 0; width: auto; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; color: #000000; -webkit-appearance: none; appearance: none; }
+.search input:focus { outline: none; border: 0; }
+.search input::placeholder { color: #8c8c8c; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .qx { flex: none; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: #8c8c8c; font-size: 24px; line-height: 1; padding: 0; }
+.search .qx[hidden] { display: none; }
+.panel { position: absolute; left: 0; top: 58px; z-index: 35; width: 300px; max-width: 100%; background: #ffffff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); animation: appear 160ms ease both; }
+.panel[hidden], #p-filters[hidden] { display: none; }
+.ptitle { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8c8c8c; padding: 12px 12px 6px; }
+.popt { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; font-size: 16px; padding: 12px; border: 0; border-radius: 10px; background: none; color: #000000; }
+.popt:hover { background: #f5f5f5; }
+.popt.on { font-weight: 700; }
+.popt.on::after { content: ""; width: 7px; height: 13px; margin-right: 6px; border: solid #000000; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+.panel button.primary { margin: 10px 0 0; }
+
 </style>
 </head>
 <body class="intro">
@@ -287,11 +311,31 @@ main.wide { padding-bottom: 96px; }
   <section class="screen" id="s-home" hidden>
     <div id="v-catalog">
       <p id="home-intro"></p>
-      <div class="chips" id="chips">
-        <button class="chip on" data-filter="all" type="button">Alle</button>
-        <button class="chip" data-filter="free" type="button">Noch frei</button>
-        <button class="chip" data-filter="join" type="button">Mitschenken möglich</button>
-        <button class="chip" data-filter="fav" type="button">Meine Favoriten</button>
+      <div class="tools" id="tools">
+        <button class="toolbtn" id="b-filter" type="button" aria-label="Filtern und sortieren" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          <span class="tooldot" id="filter-dot" hidden></span>
+        </button>
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg>
+          <input id="q" type="search" placeholder="Geschenk suchen" aria-label="Geschenk suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button class="qx" id="q-clear" type="button" aria-label="Suche leeren" hidden>&times;</button>
+        </label>
+        <div class="panel" id="filter-panel" hidden>
+          <div id="p-filters">
+            <div class="ptitle">Anzeigen</div>
+            <button class="popt on" data-filter="all" type="button" role="radio">Alle</button>
+            <button class="popt" data-filter="free" type="button" role="radio">Noch frei</button>
+            <button class="popt" data-filter="join" type="button" role="radio">Mitschenken möglich</button>
+            <button class="popt" data-filter="fav" type="button" role="radio">Meine Favoriten</button>
+          </div>
+          <div class="ptitle">Sortieren</div>
+          <button class="popt on" data-sort="default" type="button" role="radio">Empfohlen</button>
+          <button class="popt" data-sort="az" type="button" role="radio">Name, A bis Z</button>
+          <button class="popt" data-sort="up" type="button" role="radio">Preis, niedrig bis hoch</button>
+          <button class="popt" data-sort="down" type="button" role="radio">Preis, hoch bis niedrig</button>
+          <button class="primary" id="b-filter-done" type="button">Fertig</button>
+        </div>
       </div>
       <div class="msg" id="m-home" role="status"></div>
       <div class="grid" id="grid"></div>
@@ -358,7 +402,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (id !== "s-home") { $("fab").hidden = true; $("overlay").hidden = true; document.body.style.overflow = ""; $("wordclip").hidden = false; $("section").hidden = true; }
     closeMenu();
     if (id === "s-home") { enterHome(); }
-    if (!noFocus) {
+    if (!noFocus && id !== "s-home") {
       var first = $(id).querySelector("input");
       if (first) { setTimeout(function () { first.focus(); }, 50); }
     }
@@ -571,6 +615,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var wishes = [];        // sichtbare Wuensche
   var status = {};        // wish_id -> Zustand
   var filter = "all";
+  var sortBy = "default"; // "default", "az", "up", "down"
+  var query = "";
   var view = "catalog";   // "catalog" oder "basket"
   var tileError = {};     // wish_id -> Meldung
   var choice = {};        // wish_id -> true, wenn Mitschenken erlaubt werden soll
@@ -666,10 +712,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("home-intro").textContent = me.owner
       ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
       : "Such Dir aus, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
-    $("chips").hidden = me.owner;
+    $("p-filters").hidden = me.owner;
     $("m-basket").hidden = me.owner;
     $("fab").hidden = me.owner;
-    filter = "all"; tileError = {}; withdrawAsk = null; lastCount = -1;
+    filter = "all"; sortBy = "default"; query = ""; $("q").value = ""; $("q-clear").hidden = true; closePanel(); tileError = {}; withdrawAsk = null; lastCount = -1;
     setChip();
     setView("catalog");
     loadCatalog();
@@ -689,10 +735,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function setChip() {
-    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
-      c.classList.toggle("on", c.getAttribute("data-filter") === filter);
+    Array.prototype.forEach.call(document.querySelectorAll("#filter-panel .popt"), function (c) {
+      var on = c.hasAttribute("data-filter") ? c.getAttribute("data-filter") === filter : c.getAttribute("data-sort") === sortBy;
+      c.classList.toggle("on", on);
+      c.setAttribute("aria-checked", on ? "true" : "false");
     });
+    $("filter-dot").hidden = (filter === "all" && sortBy === "default");
   }
+  function closePanel() { $("filter-panel").hidden = true; $("b-filter").setAttribute("aria-expanded", "false"); }
+  function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 
   function loadCatalog() {
     var w = db.from("wishes").select("id,title,category,description,price_eur,image_url,shop_url,sort_order").order("sort_order").order("title");
@@ -731,11 +782,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (filter === "fav") { return !!favs[w.id]; }
       return true;
     });
+    var words = norm(query).split(/\s+/).filter(Boolean);
+    if (words.length) {
+      shown = shown.filter(function (w) {
+        var hay = norm([w.title, w.category, w.description].join(" "));
+        return words.every(function (x) { return hay.indexOf(x) >= 0; });
+      });
+    }
+    if (sortBy === "az") {
+      shown.sort(function (a, b) { return (a.title || "").localeCompare(b.title || "", "de"); });
+    } else if (sortBy === "up" || sortBy === "down") {
+      var dir = sortBy === "up" ? 1 : -1;
+      shown.sort(function (a, b) {
+        var pa = a.price_eur === null || a.price_eur === undefined, pb = b.price_eur === null || b.price_eur === undefined;
+        if (pa || pb) { return pa === pb ? 0 : (pa ? 1 : -1); }   // ohne Preis immer ans Ende
+        return dir * (Number(a.price_eur) - Number(b.price_eur));
+      });
+    }
     shown.forEach(function (w) { grid.appendChild(tile(w)); });
     var empty = $("grid-empty");
     empty.hidden = shown.length > 0;
     if (!shown.length) {
-      empty.textContent = filter === "fav" ? "Du hast noch keine Favoriten. Tipp bei einem Wunsch auf das Herz, dann findest Du ihn hier wieder."
+      empty.textContent = words.length ? "Zu „" + query.trim() + "“ habe ich keinen Wunsch gefunden." + (filter !== "all" ? " Der Filter ist noch aktiv." : "")
+        : filter === "fav" ? "Du hast noch keine Favoriten. Tipp bei einem Wunsch auf das Herz, dann findest Du ihn hier wieder."
         : filter === "join" ? "Im Moment gibt es nichts, woran Du Dich beteiligen kannst."
         : filter === "free" ? "Im Moment ist alles vergeben oder reserviert."
         : "Hier stehen bald meine Wünsche.";
@@ -1188,13 +1257,32 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   // ---- Bedienelemente ----
-  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
+  Array.prototype.forEach.call(document.querySelectorAll("#filter-panel .popt"), function (c) {
     c.addEventListener("click", function () {
-      filter = c.getAttribute("data-filter");
+      if (c.hasAttribute("data-filter")) { filter = c.getAttribute("data-filter"); }
+      else { sortBy = c.getAttribute("data-sort"); }
       tileError = {};
       setChip(); render();
     });
   });
+  $("b-filter").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = $("filter-panel").hidden;
+    $("filter-panel").hidden = !open;
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  $("filter-panel").addEventListener("click", function (e) { e.stopPropagation(); });
+  $("b-filter-done").addEventListener("click", closePanel);
+  document.addEventListener("click", closePanel);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closePanel(); } });
+  $("q").addEventListener("input", function () {
+    query = this.value;
+    $("q-clear").hidden = !query;
+    tileError = {};
+    render();
+  });
+  $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); } });
+  $("q-clear").addEventListener("click", function () { $("q").value = ""; query = ""; this.hidden = true; render(); $("q").focus(); });
   $("fab").addEventListener("click", function () { if (view === "basket") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { setView("basket"); } });
   $("b-basket-back").addEventListener("click", function () { setView("catalog"); });
   $("overlay").addEventListener("click", function (e) {
