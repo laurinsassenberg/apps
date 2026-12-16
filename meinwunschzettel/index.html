@@ -841,7 +841,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("info-bubble").textContent = text;
     $("info-bubble").classList.add("open");
     $("b-info").setAttribute("aria-expanded", "true");
-    infoTimer = auto ? setTimeout(closeInfo, 5000) : null;
+    infoTimer = setTimeout(closeInfo, 5000);   // schliesst von selbst, ein zweiter Klick schliesst sofort
   }
   function updateInfo() {
     var text = infoText();
@@ -849,7 +849,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("b-info").hidden = !text;
     $("b-info").classList.toggle("low", !!me.owner);
     $("info-bubble").classList.toggle("low", !!me.owner);
-    if (text && !infoSeen[view]) { infoSeen[view] = true; setTimeout(function () { if (infoText() === text) { openInfo(true); } }, 350); }
   }
 
   var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
