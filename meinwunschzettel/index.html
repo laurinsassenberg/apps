@@ -312,6 +312,11 @@ main.wide .tools .panel { top: 68px; }
 #v-catalog .grid { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { main.wide .tools { transition: none; } }
 
+/* ---- Eintrag in Meine Geschenke fuehrt zur Einzelansicht ---- */
+.bitem .top.opens { cursor: pointer; border-radius: 12px; }
+.bitem .top .txt { min-width: 0; flex: 1; }
+.bitem .top .go { flex: none; font-size: 26px; line-height: 1; color: #8c8c8c; padding: 0 2px 4px 6px; }
+
 </style>
 </head>
 <body class="intro">
@@ -853,7 +858,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
   var savedScroll = 0;      // Stelle im Katalog, an die "Zurück" fuehrt
+  var detailFrom = "catalog";   // Bereich, aus dem die Einzelansicht geoeffnet wurde
   function openDetail(w) {
+    detailFrom = (view === "basket") ? "basket" : "catalog";
+    $("b-detail-back").textContent = detailFrom === "basket" ? "← Zurück zu „Meine Geschenke“" : "← Zurück zum Wunschzettel";
     savedScroll = window.scrollY || 0;
     detailId = w.id;
     try { history.pushState({ wzDetail: w.id }, ""); } catch (e) { /* ohne Verlauf geht es auch */ }
@@ -862,7 +870,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function leaveDetail() {
     if (view !== "detail") { return; }
     detailId = null;
-    setView("catalog");
+    setView(detailFrom);
     window.scrollTo(0, savedScroll);
   }
   window.addEventListener("popstate", leaveDetail);   // Zurueck-Taste des Handys
@@ -1398,10 +1406,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var it = el("div", "bitem" + (kind === "expired" ? " expired" : ""));
     var top = el("div", "top");
     var pic = el("div", "pic"); picInto(pic, w); top.appendChild(pic);
-    var txt = el("div");
+    var txt = el("div", "txt");
     txt.appendChild(el("h2", "", w.title));
     txt.appendChild(el("div", "sub", priceText(w.price_eur)));
     top.appendChild(txt);
+    top.appendChild(el("span", "go", "›"));
+    // der Kopf des Eintrags fuehrt zur Einzelansicht des Wunsches
+    top.classList.add("opens");
+    top.setAttribute("role", "button");
+    top.tabIndex = 0;
+    top.setAttribute("aria-label", w.title + ", Details ansehen");
+    top.addEventListener("click", function () { openDetail(w); });
+    top.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(w); } });
     it.appendChild(top);
 
     if (kind === "reserved") {
