@@ -341,6 +341,11 @@ main.wide .tools .panel { top: 68px; }
 .tile .heart.ask .lbl { display: inline; animation: appear 200ms ease 80ms both; }
 @media (prefers-reduced-motion: reduce) { .tile .heart { transition: none; } }
 
+/* ---- Unter Favoriten: Kreuz oben rechts statt Herz ---- */
+.tile .heart.rm { top: 12px; bottom: auto; width: 38px; height: 38px; color: #6c6c6c; border-color: #e6e6e6; }
+.tile .heart.rm svg { fill: none; margin-top: 0; }
+.tile .heart.rm.ask { width: 112px; border-color: #f0c2c8; }
+
 </style>
 </head>
 <body class="intro">
@@ -1193,7 +1198,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function heart(w) {
     var h = el("button", "heart" + (favs[w.id] ? " on" : ""));
     h.type = "button";
-    h.innerHTML = HEART + '<span class="lbl">Entfernen</span>';
+    // Unter "Favoriten" ist jede Kachel ein Favorit: dort steht statt des Herzens ein kleines Kreuz oben rechts
+    var asCross = (view === "basket" && meTab === "favs");
+    if (asCross) { h.className = "heart rm"; }
+    h.innerHTML = (asCross
+      ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      : HEART) + '<span class="lbl">Entfernen</span>';
     h.setAttribute("aria-pressed", favs[w.id] ? "true" : "false");
     h.setAttribute("aria-label", favs[w.id] ? "Aus den Favoriten entfernen" : "Zu den Favoriten");
     h.addEventListener("click", function (e) {
