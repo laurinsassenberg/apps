@@ -1292,6 +1292,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (n.kind === "joined") { return n.actor_name + " beteiligt sich an „" + n.wish_title + "“."; }
     if (n.kind === "left") { return n.actor_name + " ist bei „" + n.wish_title + "“ nicht mehr dabei."; }
     if (n.kind === "taken") { return n.actor_name + " hat „" + n.wish_title + "“ zugesagt. Der Wunsch ist vergeben."; }
+    if (n.kind === "new_wish") { return "Neu auf dem Wunschzettel: „" + n.wish_title + "“."; }
     if (n.kind === "taken_open") { return n.actor_name + " hat „" + n.wish_title + "“ zugesagt. Du kannst Dich beteiligen."; }
     return "„" + n.wish_title + "“ ist wieder frei.";
   }
@@ -1318,7 +1319,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("inbox-all").disabled = unread.length === 0;
     if (!news.length) { closeInboxMenu(); }
     if (!news.length) {
-      list.appendChild(el("p", "inbox-empty", "Noch keine Nachrichten. Hier erfährst Du, wenn ein Wunsch zugesagt oder wieder frei wird und wenn sich bei einem gemeinsamen Geschenk etwas ändert."));
+      list.appendChild(el("p", "inbox-empty", "Noch keine Nachrichten. Hier erfährst Du, wenn ein Wunsch dazukommt, zugesagt oder wieder frei wird und wenn sich bei einem gemeinsamen Geschenk etwas ändert."));
       return;
     }
     news.forEach(function (n) {
