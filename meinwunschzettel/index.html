@@ -317,6 +317,19 @@ main.wide .tools .panel { top: 68px; }
 .bitem .top .txt { min-width: 0; flex: 1; }
 .bitem .top .go { flex: none; font-size: 26px; line-height: 1; color: #8c8c8c; padding: 0 2px 4px 6px; }
 
+/* ---- Mein Bereich: Geschenke, Favoriten, Profil ---- */
+.metabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 22px; border-radius: 999px; background: #f2f2f2; max-width: 560px; }
+.metab { flex: 1; height: 42px; border: 0; border-radius: 999px; background: none; color: #6c6c6c; font-size: 15px; font-weight: 600; padding: 0 6px; }
+.metab.on { background: #000000; color: #ffffff; }
+.metab[hidden], #p-gifts[hidden], #p-favs[hidden], .profile[hidden], #fav-empty[hidden], #fav-go[hidden] { display: none; }
+#fav-go { max-width: 320px; }
+#p-favs .grid { margin-top: 0; }
+.profile { max-width: 440px; }
+.profile .prow { margin-top: 28px; padding-top: 22px; border-top: 1px solid #e6e6e6; }
+.profile .ptitle { padding: 0 0 6px; }
+.profile .pval { font-size: 16px; word-break: break-all; }
+.profile button.secondary { max-width: 320px; }
+
 </style>
 </head>
 <body class="intro">
@@ -330,7 +343,8 @@ main.wide .tools .panel { top: 68px; }
       <div class="menu-who">Angemeldet als <span class="strong" id="home-name"></span></div>
       <button class="menu-item on" id="m-home-link" type="button">Laurin's Wunschzettel</button>
       <button class="menu-item" id="m-basket" type="button">Meine Geschenke</button>
-      <button class="menu-item" id="m-profile" type="button" disabled>Mein Profil <span class="soon">kommt bald</span></button>
+      <button class="menu-item" id="m-favs" type="button">Meine Favoriten</button>
+      <button class="menu-item" id="m-profile" type="button">Mein Profil</button>
       <button class="menu-item" id="b-logout" type="button">Abmelden</button>
     </nav>
   </header>
@@ -414,7 +428,6 @@ main.wide .tools .panel { top: 68px; }
             <button class="popt on" data-filter="all" type="button" role="radio">Alle</button>
             <button class="popt" data-filter="free" type="button" role="radio">Noch frei</button>
             <button class="popt" data-filter="join" type="button" role="radio">Mitschenken möglich</button>
-            <button class="popt" data-filter="fav" type="button" role="radio">Meine Favoriten</button>
           </div>
           <div id="p-sort">
           <div class="ptitle">Sortieren</div>
@@ -437,8 +450,21 @@ main.wide .tools .panel { top: 68px; }
     </div>
     <div id="v-basket" hidden>
       <button class="link" id="b-basket-back" type="button">&larr; Zurück zum Wunschzettel</button>
-      <p id="basket-intro"></p>
-      <div id="basket-list"></div>
+      <div class="metabs" id="me-tabs" role="tablist" aria-label="Mein Bereich">
+        <button class="metab on" data-tab="gifts" type="button" role="tab">Geschenke</button>
+        <button class="metab" data-tab="favs" type="button" role="tab">Favoriten</button>
+        <button class="metab" data-tab="profile" type="button" role="tab">Profil</button>
+      </div>
+      <div id="p-gifts">
+        <p id="basket-intro"></p>
+        <div id="basket-list"></div>
+      </div>
+      <div id="p-favs" hidden>
+        <p id="fav-empty" hidden>Du hast noch keine Favoriten. Tipp im Wunschzettel bei einem Wunsch auf das Herz, dann findest Du ihn hier wieder.</p>
+        <button class="primary" id="fav-go" type="button" hidden>Zum Wunschzettel</button>
+        <div class="grid" id="fav-grid"></div>
+      </div>
+      <div id="profile" class="profile" hidden></div>
     </div>
   </section>
 
@@ -813,6 +839,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function enterHome() {
     infoSeen = {};
     $("m-basket").hidden = me.owner;
+    $("m-favs").hidden = me.owner;
+    meTab = me.owner ? "profile" : "gifts";
     $("fab").hidden = me.owner;
     filter = "all"; sortBy = "default"; query = ""; $("q").value = ""; $("q-clear").hidden = true; closePanel(); tileError = {}; withdrawAsk = null; lastCount = -1;
     setChip();
@@ -829,7 +857,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
         : "Suche Dir hier gerne aus, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
     }
-    if (view === "basket") {
+    if (view === "basket" && meTab === "favs") {
+      return "Hier findest Du alle Wünsche, die Du mit einem Herz markiert hast. Deine Favoriten siehst nur Du, sie reservieren nichts.";
+    }
+    if (view === "basket" && meTab === "gifts") {
       return "Hier liegen alle Geschenke, die Du reserviert oder zugesagt hast, und alle, an denen Du Dich beteiligen möchtest. Reservierte Geschenke musst Du bitte innerhalb der angegebenen Zeit zusagen, sonst werden sie wieder für alle freigegeben.";
     }
     return null;
@@ -858,10 +889,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
   var savedScroll = 0;      // Stelle im Katalog, an die "Zurück" fuehrt
+  // ---- Persoenlicher Bereich: eine Seite mit drei Reitern ----
+  var TABS = { gifts: "Meine Geschenke", favs: "Meine Favoriten", profile: "Mein Profil" };
+  var meTab = "gifts";
+  function openMe(tab) {
+    meTab = me.owner ? "profile" : (TABS[tab] ? tab : "gifts");   // der Besitzer hat weder Geschenke noch Favoriten
+    $("profile").textContent = "";
+    setView("basket");
+  }
   var detailFrom = "catalog";   // Bereich, aus dem die Einzelansicht geoeffnet wurde
   function openDetail(w) {
     detailFrom = (view === "basket") ? "basket" : "catalog";
-    $("b-detail-back").textContent = detailFrom === "basket" ? "← Zurück zu „Meine Geschenke“" : "← Zurück zum Wunschzettel";
+    $("b-detail-back").textContent = detailFrom === "basket" ? "← Zurück zu „" + TABS[meTab] + "“" : "← Zurück zum Wunschzettel";
     savedScroll = window.scrollY || 0;
     detailId = w.id;
     try { history.pushState({ wzDetail: w.id }, ""); } catch (e) { /* ohne Verlauf geht es auch */ }
@@ -882,7 +921,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("v-basket").hidden = (v !== "basket");
     $("v-detail").hidden = (v !== "detail");
     $("m-home-link").classList.toggle("on", v === "catalog");
-    $("m-basket").classList.toggle("on", v === "basket");
+    $("m-basket").classList.toggle("on", v === "basket" && meTab === "gifts");
+    $("m-favs").classList.toggle("on", v === "basket" && meTab === "favs");
+    $("m-profile").classList.toggle("on", v === "basket" && meTab === "profile");
+    $("section").textContent = TABS[meTab];
     $("wordclip").hidden = (v === "basket");
     $("section").hidden = (v !== "basket");
     withdrawAsk = null;
@@ -1025,7 +1067,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var actions = el("div", "actions");
     if (!me.owner) {
       if (st.mine) {
-        actions.appendChild(button("secondary", "In „Meine Geschenke“ ansehen", function () { setView("basket"); }));
+        actions.appendChild(button("secondary", "In „Meine Geschenke“ ansehen", function () { openMe("gifts"); }));
       } else if (st.kind === "reserved" && st.mineReserved) {
         actions.appendChild(button("primary", "Jetzt zusagen", function () { openSheet(w, "reserved"); }));
       } else if (st.kind === "join") {
@@ -1166,7 +1208,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     q.then(function (res) {
       favBusy -= 1;
       if (res.error) { undo(); return; }
-      if (filter === "fav" && !on) { setTimeout(render, 250); }
+      if (view === "basket" && meTab === "favs" && !on) { setTimeout(render, 250); }
     }, function () { favBusy -= 1; undo(); });
   }
 
@@ -1278,7 +1320,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       s.appendChild(el("p", "", "„" + w.title + "“ ist jetzt fest für Dich vergeben. Du findest das Geschenk jederzeit unter „Meine Geschenke“."));
       s.appendChild(button("primary", "Weitere Geschenke aussuchen", function () { closeSheet(true); }));
       var c0 = el("div", "center");
-      c0.appendChild(button("link", "Meine Geschenke ansehen", function () { closeSheet(true); setView("basket"); }));
+      c0.appendChild(button("link", "Meine Geschenke ansehen", function () { closeSheet(true); openMe("gifts"); }));
       s.appendChild(c0);
       return;
     }
@@ -1492,6 +1534,67 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function renderBasket() {
+    Array.prototype.forEach.call(document.querySelectorAll("#me-tabs .metab"), function (b) {
+      var on = b.getAttribute("data-tab") === meTab;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.hidden = me.owner && b.getAttribute("data-tab") !== "profile";
+    });
+    $("p-gifts").hidden = (meTab !== "gifts");
+    $("p-favs").hidden = (meTab !== "favs");
+    $("profile").hidden = (meTab !== "profile");
+    if (meTab === "favs") { renderFavs(); }
+    else if (meTab === "profile") { renderProfile(); }
+    else { renderGifts(); }
+  }
+  function renderFavs() {
+    var grid = $("fav-grid");
+    grid.textContent = "";
+    var mine = wishes.filter(function (w) { return !!favs[w.id]; });
+    mine.forEach(function (w) { grid.appendChild(tile(w)); });
+    $("fav-empty").hidden = mine.length > 0;
+    $("fav-go").hidden = mine.length > 0;
+  }
+  function renderProfile() {
+    var box = $("profile");
+    if (box.childElementCount) { return; }      // nicht neu aufbauen, waehrend jemand tippt
+    var lab = el("label", "", "Anzeigename"); lab.setAttribute("for", "p-name");
+    var inp = el("input"); inp.id = "p-name"; inp.type = "text"; inp.maxLength = 40; inp.autocomplete = "nickname"; inp.value = me.name;
+    var hint = el("p", "small", me.owner
+      ? "So wirst Du auf der Seite angesprochen."
+      : "Unter diesem Namen sehen Dich andere Gäste, wenn Ihr gemeinsam schenkt.");
+    var note = el("div", "msg"); note.setAttribute("role", "status");
+    var save = button("primary", "Namen speichern", function () {
+      var name = inp.value.trim().replace(/\s+/g, " ");
+      if (name.length < 1 || name.length > 40) { note.className = "msg err"; note.textContent = "Der Name braucht 1 bis 40 Zeichen."; return; }
+      if (name === me.name) { note.className = "msg"; note.textContent = "Das ist schon Dein Name."; return; }
+      save.disabled = true; note.className = "msg"; note.textContent = "";
+      db.auth.getSession().then(function (r) {
+        var uid = r.data && r.data.session && r.data.session.user.id;
+        return db.from("profiles").update({ display_name: name }).eq("id", uid).select("display_name").maybeSingle();
+      }).then(function (res) {
+        save.disabled = false;
+        if (res.error || !res.data) { note.className = "msg err"; note.textContent = "Der Name konnte nicht gespeichert werden. Versuch es bitte noch einmal."; return; }
+        me.name = res.data.display_name;
+        $("home-name").textContent = me.name;
+        inp.value = me.name;
+        note.className = "msg"; note.textContent = "Gespeichert.";
+        loadCatalog();
+      }, function () { save.disabled = false; note.className = "msg err"; note.textContent = "Keine Verbindung. Versuch es bitte noch einmal."; });
+    });
+    box.appendChild(lab); box.appendChild(inp); box.appendChild(hint); box.appendChild(save); box.appendChild(note);
+    var mailRow = el("div", "prow");
+    mailRow.appendChild(el("div", "ptitle", "Mailadresse"));
+    var mailVal = el("div", "pval", "…");
+    mailRow.appendChild(mailVal);
+    mailRow.appendChild(el("p", "small", "Mit dieser Adresse meldest Du Dich an. Ändern lässt sie sich hier noch nicht."));
+    box.appendChild(mailRow);
+    db.auth.getSession().then(function (r) { mailVal.textContent = (r.data && r.data.session && r.data.session.user.email) || "unbekannt"; });
+    var out = el("div", "prow");
+    out.appendChild(button("secondary", "Abmelden", logout));
+    box.appendChild(out);
+  }
+  function renderGifts() {
     var list = $("basket-list");
     list.textContent = "";
     var groups = { reserved: [], confirmed: [], joined: [], expired: [] };
@@ -1541,8 +1644,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
   $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); } });
   $("q-clear").addEventListener("click", function () { $("q").value = ""; query = ""; this.hidden = true; render(); $("q").focus(); });
-  $("fab").addEventListener("click", function () { if (view === "basket") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { setView("basket"); } });
+  $("fab").addEventListener("click", function () { if (view === "basket" && meTab === "gifts") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { openMe("gifts"); } });
   $("b-basket-back").addEventListener("click", function () { setView("catalog"); });
+  Array.prototype.forEach.call(document.querySelectorAll("#me-tabs .metab"), function (b) {
+    b.addEventListener("click", function () { openMe(b.getAttribute("data-tab")); });
+  });
+  $("fav-go").addEventListener("click", function () { setView("catalog"); });
   $("b-info").addEventListener("click", function (e) {
     e.stopPropagation();
     if ($("info-bubble").classList.contains("open")) { closeInfo(); } else { openInfo(false); }
@@ -1698,7 +1805,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     filter = "all"; tileError = {};
     setChip(); setView("catalog");
   });
-  $("m-basket").addEventListener("click", function () { closeMenu(); setView("basket"); });
+  $("m-basket").addEventListener("click", function () { closeMenu(); openMe("gifts"); });
+  $("m-favs").addEventListener("click", function () { closeMenu(); openMe("favs"); });
+  $("m-profile").addEventListener("click", function () { closeMenu(); openMe("profile"); });
   document.addEventListener("click", closeMenu);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); } });
   $("b-logout-reg").addEventListener("click", logout);
