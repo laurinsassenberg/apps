@@ -389,6 +389,15 @@ button.primary, button.secondary { border-radius: 999px; }
 .nitem button.link { flex: none; font-size: 14px; }
 .nitem button.nx { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #6c6c6c; font-size: 22px; line-height: 1; padding: 0; }
 
+/* Konto loeschen im Profil */
+button.danger { width: 100%; font-size: 16px; font-weight: 700; padding: 15px 16px; border: 0; border-radius: 999px; background: #d6001c; color: #ffffff; }
+button.danger:disabled { background: #c8c8c8; cursor: default; }
+.profile .pdel { margin-top: 12px; }
+.profile .pdel [hidden] { display: none; }
+.profile .pconfirm { background: #f5f5f5; border-radius: 33px; padding: 22px 20px 20px; font-size: 15px; line-height: 1.5; color: #3c3c3c; }
+.profile .pconfirm p { margin: 0 0 16px; }
+.profile .pconfirm .row { margin-top: 14px; display: flex; justify-content: center; }
+
 </style>
 </head>
 <body class="intro">
@@ -1709,12 +1718,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     mailRow.appendChild(el("div", "ptitle", "Mailadresse"));
     var mailVal = el("div", "pval", "…");
     mailRow.appendChild(mailVal);
-    mailRow.appendChild(el("p", "small", "Mit dieser Adresse meldest Du Dich an. An sie geht auch eine kurze Nachricht, wenn sich bei einem gemeinsamen Geschenk etwas ändert. Ändern lässt sie sich hier noch nicht."));
+    mailRow.appendChild(el("p", "small", me.owner
+      ? "Mit dieser Adresse meldest Du Dich an."
+      : "Mit dieser Adresse meldest Du Dich an. An sie geht auch eine kurze Nachricht, wenn sich bei einem gemeinsamen Geschenk etwas ändert. Ändern lässt sie sich hier noch nicht. Stimmt sie nicht mehr, sag bitte Laurin Bescheid."));
     box.appendChild(mailRow);
     db.auth.getSession().then(function (r) { mailVal.textContent = (r.data && r.data.session && r.data.session.user.email) || "unbekannt"; });
     var out = el("div", "prow");
     out.appendChild(button("secondary", "Abmelden", logout));
     box.appendChild(out);
+    if (me.owner) { return; }                    // das Besitzerkonto laesst sich hier nicht loeschen
+    // Konto loeschen: erst der zweite Klick loescht
+    var del = el("div", "pdel");
+    var ask = button("danger", "Konto löschen", function () { ask.hidden = true; cf.hidden = false; dmsg.textContent = ""; });
+    var cf = el("div", "pconfirm"); cf.hidden = true;
+    cf.appendChild(el("p", "", "Konto wirklich löschen? Dein Name, Deine Mailadresse, Deine Favoriten, Reservierungen und Zusagen werden entfernt. Zugesagte Geschenke sind danach wieder frei. Das lässt sich nicht rückgängig machen."));
+    var dmsg = el("div", "msg"); dmsg.setAttribute("role", "status");
+    var yes = button("danger", "Ja, Konto endgültig löschen", function () {
+      yes.disabled = true; dmsg.className = "msg"; dmsg.textContent = "";
+      db.rpc("delete_my_account").then(function (res) {
+        if (res.error) { yes.disabled = false; dmsg.className = "msg err"; dmsg.textContent = "Das Konto konnte nicht gelöscht werden. Versuch es bitte noch einmal."; return; }
+        // Mails an Mitschenkende anstossen, solange die Anmeldung technisch noch gilt; hoechstens vier Sekunden warten
+        var poke; try { poke = db.functions.invoke("notify", { body: {} }); } catch (e) { poke = Promise.resolve(); }
+        var done = false;
+        function finish() {
+          if (done) { return; } done = true;
+          db.auth.signOut({ scope: "local" }).then(after, after);
+        }
+        function after() {
+          pending = null; savePending();
+          clearInterval(resendTimer);
+          ["m-code", "m-register"].forEach(function (m) { msg(m, ""); });
+          $("code").value = ""; $("mail").value = "";
+          show("s-start", true);
+          msg("m-mail", "Dein Konto wurde gelöscht.");
+        }
+        poke.then(finish, finish); setTimeout(finish, 4000);
+      }, function () { yes.disabled = false; dmsg.className = "msg err"; dmsg.textContent = "Keine Verbindung. Versuch es bitte noch einmal."; });
+    });
+    cf.appendChild(yes); cf.appendChild(dmsg);
+    var r = el("div", "row"); r.appendChild(button("link", "Abbrechen", function () { cf.hidden = true; ask.hidden = false; })); cf.appendChild(r);
+    del.appendChild(ask); del.appendChild(cf);
+    box.appendChild(del);
   }
   function renderGifts() {
     var list = $("basket-list");
