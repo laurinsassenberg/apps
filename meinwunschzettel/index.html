@@ -407,15 +407,22 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
 .belldot[hidden] { display: none; }
 .menu.inbox { width: 340px; max-height: min(70vh, 480px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .inbox-empty { margin: 0; padding: 6px 12px 12px; font-size: 14px; line-height: 1.5; color: #8c8c8c; }
-.inbox-item { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 12px; border: 0; border-radius: 10px; background: none; color: #000000; }
-.inbox-item:not(:disabled):hover { background: #f5f5f5; }
+.inbox-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.inbox-head button.link { font-size: 13px; color: #3c3c3c; }
+.inbox-head button.link[hidden] { display: none; }
+.inbox-row { display: flex; align-items: flex-start; border-radius: 10px; }
+.inbox-row:hover { background: #f5f5f5; }
+.inbox-item { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 12px 4px 12px 12px; border: 0; border-radius: 10px; background: none; color: #000000; }
 .inbox-item:disabled { cursor: default; }
 .inbox-item .idot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: transparent; }
-.inbox-item.new .idot { background: #d6001c; }
+.inbox-row.new .idot { background: #000000; }
+.inbox-row.new.mine .idot { background: #d6001c; }
 .inbox-item .ibody { display: block; min-width: 0; }
-.inbox-item .itxt { display: block; font-size: 15px; line-height: 1.4; color: #3c3c3c; }
-.inbox-item.new .itxt { color: #000000; font-weight: 700; }
+.inbox-item .itxt { display: block; font-size: 15px; line-height: 1.4; color: #6e6e6e; }
+.inbox-row.new .itxt { color: #000000; font-weight: 700; }
 .inbox-item .itime { display: block; margin-top: 3px; font-size: 12px; color: #8c8c8c; }
+.icheck { flex: none; width: 40px; height: 40px; margin: 5px 4px 0 0; padding: 9px; border: 0; border-radius: 10px; background: none; color: #8c8c8c; display: flex; align-items: center; justify-content: center; }
+.icheck:hover { color: #000000; background: #e6e6e6; }
 
 </style>
 </head>
@@ -434,7 +441,7 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
       <button class="menu-item" id="b-logout" type="button">Abmelden</button>
     </nav>
     <div class="menu inbox" id="inbox" role="region" aria-label="Nachrichten" hidden>
-      <div class="menu-who">Nachrichten</div>
+      <div class="menu-who inbox-head"><span>Nachrichten</span><button class="link" id="inbox-all" type="button" hidden>Alle gelesen</button></div>
       <div id="inbox-list"></div>
     </div>
   </header>
@@ -1061,9 +1068,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 
-  // ---- Nachrichten beim gemeinsamen Schenken: Glocke in der Kopfzeile ----
-  var news = [];            // { id, kind, wish_id, wish_title, actor_name, created_at, is_new }
-  var freshIds = {};        // was beim Oeffnen neu war, bleibt bis zum Schliessen markiert
+  // ---- Nachrichten: Glocke in der Kopfzeile ----
+  var news = [];            // { id, kind, wish_id, wish_title, actor_name, created_at, is_new, highlight }
+  var readIds = {};         // gerade als gelesen markiert; gilt, bis der Server es bestaetigt hat
   // Stoesst den Mailversand an. Was verschickt wird, entscheidet allein die Datenbank.
   function pokeMail() {
     try { db.functions.invoke("notify", { body: {} }).then(function () {}, function () {}); } catch (e) { /* Hinweis auf der Seite gibt es trotzdem */ }
@@ -1076,54 +1083,76 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (min < 1440) { return "vor " + Math.floor(min / 60) + " Std."; }
     return ("0" + t.getDate()).slice(-2) + "." + ("0" + (t.getMonth() + 1)).slice(-2) + ".";
   }
+  function newsText(n) {
+    if (n.kind === "joined") { return n.actor_name + " beteiligt sich an „" + n.wish_title + "“."; }
+    if (n.kind === "left") { return n.actor_name + " ist bei „" + n.wish_title + "“ nicht mehr dabei."; }
+    if (n.kind === "taken") { return n.actor_name + " hat „" + n.wish_title + "“ zugesagt. Der Wunsch ist vergeben."; }
+    if (n.kind === "taken_open") { return n.actor_name + " hat „" + n.wish_title + "“ zugesagt. Du kannst Dich beteiligen."; }
+    return "„" + n.wish_title + "“ ist wieder frei.";
+  }
+  function markRead(ids) {
+    if (!ids.length) { return; }
+    news.forEach(function (n) { if (ids.indexOf(n.id) !== -1) { n.is_new = false; readIds[n.id] = true; } });
+    renderNews();
+    db.rpc("dismiss_notices", { p_ids: ids }).then(function () {}, function () {});
+  }
   function renderNews() {
-    var fresh = 0;
-    news.forEach(function (n) { if (n.is_new) { fresh++; } });
-    $("bell-dot").hidden = fresh === 0;
-    $("b-bell").setAttribute("aria-label", fresh ? "Nachrichten, " + fresh + " neu" : "Nachrichten");
+    var personal = 0;   // nur Persoenliches loest den roten Punkt aus
+    news.forEach(function (n) { if (n.is_new && n.highlight !== false) { personal++; } });
+    $("bell-dot").hidden = personal === 0;
+    $("b-bell").setAttribute("aria-label", personal ? "Nachrichten, " + personal + " neu für Dich" : "Nachrichten");
     if (!$("inbox").hidden) { renderInbox(); }
   }
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.4l2.8 2.8L16.2 9.400"/></svg>';
   function renderInbox() {
     var list = $("inbox-list");
     list.textContent = "";
+    var unread = [];
+    news.forEach(function (n) { if (n.is_new) { unread.push(n.id); } });
+    $("inbox-all").hidden = unread.length === 0;
     if (!news.length) {
-      list.appendChild(el("p", "inbox-empty", "Noch keine Nachrichten. Hier erfährst Du, wenn sich bei einem gemeinsamen Geschenk etwas ändert."));
+      list.appendChild(el("p", "inbox-empty", "Noch keine Nachrichten. Hier erfährst Du, wenn ein Wunsch zugesagt oder wieder frei wird und wenn sich bei einem gemeinsamen Geschenk etwas ändert."));
       return;
     }
     news.forEach(function (n) {
       var w = null;
       wishes.forEach(function (x) { if (x.id === n.wish_id) { w = x; } });
-      var it = button("inbox-item" + ((n.is_new || freshIds[n.id]) ? " new" : ""), "", function () {
+      var row = el("div", "inbox-row" + (n.is_new ? " new" : "") + (n.highlight !== false ? " mine" : ""));
+      var it = button("inbox-item", "", function () {
         if (!w) { return; }
         closeInbox(); openDetail(w);
       });
       if (!w) { it.disabled = true; }
       it.appendChild(el("span", "idot"));
       var body = el("span", "ibody");
-      body.appendChild(el("span", "itxt", n.kind === "joined"
-        ? n.actor_name + " beteiligt sich an „" + n.wish_title + "“."
-        : n.actor_name + " ist bei „" + n.wish_title + "“ nicht mehr dabei."));
+      body.appendChild(el("span", "itxt", newsText(n)));
       body.appendChild(el("span", "itime", newsAge(n.created_at)));
       it.appendChild(body);
-      list.appendChild(it);
+      row.appendChild(it);
+      if (n.is_new) {
+        var ck = button("icheck", "", function () { markRead([n.id]); });
+        ck.innerHTML = CHECK_SVG;
+        ck.setAttribute("aria-label", "Als gelesen markieren"); ck.title = "Als gelesen markieren";
+        row.appendChild(ck);
+      }
+      list.appendChild(row);
     });
   }
   function closeInbox() {
     if ($("inbox").hidden) { return; }
     $("inbox").hidden = true; $("b-bell").setAttribute("aria-expanded", "false");
-    freshIds = {};
   }
   function openInbox() {
     closeMenu();
-    var ids = [];
-    news.forEach(function (n) { if (n.is_new) { freshIds[n.id] = true; ids.push(n.id); n.is_new = false; } });
     $("inbox").hidden = false; $("b-bell").setAttribute("aria-expanded", "true");
-    renderNews();
-    // mit dem Oeffnen gelten genau diese Nachrichten als gelesen
-    if (ids.length) { db.rpc("dismiss_notices", { p_ids: ids }).then(function () {}, function () {}); }
+    renderNews();     // Oeffnen allein markiert nichts als gelesen
   }
   $("b-bell").addEventListener("click", function (e) { e.stopPropagation(); if ($("inbox").hidden) { openInbox(); } else { closeInbox(); } });
   $("inbox").addEventListener("click", function (e) { e.stopPropagation(); });
+  $("inbox-all").addEventListener("click", function () {
+    var ids = []; news.forEach(function (n) { if (n.is_new) { ids.push(n.id); } });
+    markRead(ids);
+  });
   $("b-menu").addEventListener("click", closeInbox);
   document.addEventListener("click", closeInbox);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeInbox(); } });
@@ -1147,7 +1176,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         favs = {};
         (res[2].data || []).forEach(function (r) { favs[r.wish_id] = true; });
       }
-      if (res[3] && !res[3].error) { news = res[3].data || []; }
+      if (res[3] && !res[3].error) {
+        news = res[3].data || [];
+        var still = {};   // lokal schon Gelesenes nicht wieder als neu zeigen, solange der Server hinterherhinkt
+        news.forEach(function (x) { if (x.is_new && readIds[x.id]) { x.is_new = false; still[x.id] = true; } });
+        readIds = still;
+      }
       render();
       refreshSheet();
     }).catch(function () {
