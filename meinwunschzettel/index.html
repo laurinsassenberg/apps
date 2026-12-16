@@ -455,6 +455,28 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
 }
 .sheet.help #h-send { margin-top: 22px; }
 
+/* Fusszeile mit Rechtlichem und die Ansichten Impressum / Datenschutz */
+footer .fcopy { display: block; }
+footer .flinks { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+footer .flink { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; line-height: 1.6; color: #3c3c3c; cursor: pointer; }
+footer .flink:hover { text-decoration: underline; text-underline-offset: 3px; }
+footer .fsep { color: #c8c8c8; }
+.legal { position: fixed; inset: 0; z-index: 80; background: #ffffff; overflow-y: auto; -webkit-overflow-scrolling: touch; animation: appear 200ms ease both; }
+.legal[hidden], .legal article[hidden] { display: none; }
+body.legal-open { overflow: hidden; }
+.legal-in { max-width: 640px; margin: 0 auto; padding: 28px 20px calc(56px + env(safe-area-inset-bottom)); }
+.legal-back { font-size: 15px; }
+.legal h1 { font-family: "Cardo", Georgia, serif; font-size: 34px; line-height: 1.15; margin: 28px 0 8px; }
+.legal h2 { font-size: 16px; font-weight: 700; margin: 30px 0 8px; }
+.legal p, .legal li { font-size: 15px; line-height: 1.6; color: #3c3c3c; }
+.legal p { margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 20px; }
+.legal li { margin-bottom: 6px; }
+.legal strong { color: #000000; }
+.legal a { color: #000000; text-underline-offset: 3px; }
+.legal .lstand { font-size: 13px; color: #8c8c8c; margin-bottom: 18px; }
+@media (prefers-reduced-motion: reduce) { .legal { animation: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -605,7 +627,10 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
     </div>
   </section>
 
-  <footer id="footer">Copyright &copy; 2026 Laurin Inc. Alle Rechte vorbehalten.</footer>
+  <footer id="footer">
+    <div class="fcopy">Copyright &copy; 2026 Laurin Sassenberg. Alle Rechte vorbehalten.</div>
+    <nav class="flinks" aria-label="Rechtliches"><button class="flink" type="button" data-legal="impressum">Impressum</button><span class="fsep" aria-hidden="true">|</span><button class="flink" type="button" data-legal="datenschutz">Datenschutz</button></nav>
+  </footer>
 </main>
 <button class="fab" id="fab" type="button" aria-label="Meine Geschenke" hidden>
   <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -619,6 +644,66 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
 <button id="to-top" class="totop" type="button" aria-label="Nach oben" hidden>
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M12 5l-6 6M12 5l6 6"/></svg>
 </button>
+<div class="legal" id="legal" role="dialog" aria-modal="true" aria-label="Rechtliches" hidden><div class="legal-in">
+  <button class="link legal-back" id="legal-back" type="button">&larr; Zurück</button>
+  <article id="l-impressum" hidden>
+    <h1>Impressum</h1>
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>Laurin Sassenberg<br>Wittenburger Straße 16<br>19053 Schwerin</p>
+    <h2>Kontakt</h2>
+    <p>E-Mail: <a href="mailto:info@laurin-sassenberg.de">info@laurin-sassenberg.de</a></p>
+    <h2>Über diese Seite</h2>
+    <p>Diese Seite ist ein privates Angebot für die Gäste meiner Feier. Sie verfolgt keine geschäftlichen Zwecke.</p>
+    <p>Die Links zu Online-Shops führen auf fremde Seiten. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Ich erhalte für diese Links keine Provision.</p>
+  </article>
+  <article id="l-datenschutz" hidden>
+    <h1>Datenschutz</h1>
+    <p class="lstand">Stand: 16. Dezember 2026</p>
+    <p>Dieser Wunschzettel ist eine private Seite für die Gäste meiner Feier. Hier steht, welche Daten dabei anfallen, wer sie sieht und wie Du sie wieder löschst.</p>
+
+    <h2>1. Verantwortlich</h2>
+    <p>Laurin Sassenberg<br>Wittenburger Straße 16<br>19053 Schwerin<br>E-Mail: <a href="mailto:info@laurin-sassenberg.de">info@laurin-sassenberg.de</a></p>
+
+    <h2>2. Welche Daten anfallen</h2>
+    <p><strong>Beim Aufruf der Seite.</strong> Die Dienste, die die Seite ausliefern und die Datenbank betreiben, erhalten technisch notwendige Zugriffsdaten, zum Beispiel Deine IP-Adresse, den Zeitpunkt und Angaben zu Deinem Browser. Ich werte diese Daten nicht aus. Es gibt keine Statistik, kein Tracking und keine Werbung.</p>
+    <p><strong>Bei der Registrierung und Anmeldung.</strong> Deine Mailadresse und der Anzeigename, den Du wählst. An die Mailadresse geht bei jeder Anmeldung ein Einmalcode. Ein Passwort gibt es nicht.</p>
+    <p><strong>Bei der Nutzung.</strong> Deine Reservierungen, Zusagen und Beteiligungen, Deine Favoriten sowie die Nachrichten in der Glocke und ob Du sie als gelesen markiert hast.</p>
+    <p><strong>Im Kontaktformular.</strong> Betreff und Nachricht, dazu Dein Anzeigename und Deine Mailadresse, damit ich antworten kann. Die Anfrage wird gespeichert und mir als Mail zugestellt.</p>
+    <p><strong>In Deinem Browser.</strong> Die Seite speichert Deine Anmeldung im lokalen Speicher des Browsers, damit Du angemeldet bleibst. Das ist für den Betrieb nötig. Cookies zu Werbe- oder Statistikzwecken werden nicht gesetzt.</p>
+
+    <h2>3. Wer was sieht</h2>
+    <p><strong>Andere Gäste</strong> sehen Deinen Anzeigenamen, wenn Du ein Geschenk verbindlich zusagst oder Dich an einem beteiligst, auch in den Nachrichten der Glocke und in den Mails zu einem gemeinsamen Geschenk. Reservierungen bleiben anonym. Deine Mailadresse sieht kein anderer Gast.</p>
+    <p><strong>Ich selbst</strong> sehe auf der Seite nicht, wer was schenkt. Mein Konto zeigt den Wunschzettel ohne Reservierungen und Zusagen. Deinen Namen und Deine Mailadresse sehe ich, wenn Du mir über das Kontaktformular schreibst.</p>
+    <p><strong>Bei Wartung und Fehlersuche</strong> ist ein Zugriff auf die Datenbank möglich. Dafür nutze ich auch einen KI-Assistenten (Claude von Anthropic), der dabei Einblick in gespeicherte Daten erhalten kann.</p>
+
+    <h2>4. Wozu und auf welcher Grundlage</h2>
+    <p>Die Daten dienen allein dazu, den Wunschzettel zu betreiben: Dich anzumelden, Geschenke nicht doppelt zu vergeben, gemeinsames Schenken abzustimmen und Deine Fragen zu beantworten. Soweit die Datenschutz-Grundverordnung auf diese private Seite anwendbar ist, stütze ich mich auf Art. 6 Abs. 1 Buchstabe b DSGVO (Nutzung der Seite auf Deinen Wunsch) und Buchstabe f DSGVO (mein berechtigtes Interesse an einem sicheren und funktionierenden Betrieb).</p>
+
+    <h2>5. Dienstleister</h2>
+    <ul>
+      <li><strong>Supabase</strong> (Supabase Inc., USA): Datenbank und Anmeldung. Die Daten liegen in einem Rechenzentrum in der EU (Irland).</li>
+      <li><strong>Brevo</strong> (Sendinblue SAS, Frankreich): Versand der Mails.</li>
+      <li><strong>GitHub Pages</strong> (GitHub Inc., USA): Auslieferung der Seite und der Bilder.</li>
+      <li><strong>Microsoft</strong>: mein Postfach, in dem Kontaktanfragen ankommen.</li>
+      <li><strong>STRATO</strong> (Deutschland): Verwaltung der Domain.</li>
+    </ul>
+    <p>Bei Anbietern mit Sitz in den USA lässt sich ein Zugriff von dort nicht ausschließen.</p>
+
+    <h2>6. Mails</h2>
+    <p>Du bekommst von dieser Seite nur zwei Arten von Mails: den Einmalcode zur Anmeldung und eine kurze Nachricht, wenn sich bei einem gemeinsamen Geschenk, an dem Du beteiligt bist, jemand beteiligt oder zurückzieht. Werbung gibt es nicht.</p>
+
+    <h2>7. Speicherdauer und Löschung</h2>
+    <p>Du kannst Dein Konto jederzeit selbst löschen: in „Mein Bereich“ unter „Profil“ mit „Konto löschen“. Damit werden Name, Mailadresse, Favoriten, Reservierungen, Zusagen, Nachrichten und Kontaktanfragen sofort entfernt.</p>
+    <p>Ein Konto, bei dem sich 365 Tage lang niemand angemeldet hat, wird samt aller zugehörigen Daten automatisch gelöscht. Reservierungen verfallen nach zehn Minuten von selbst. Kontaktanfragen in meinem Postfach lösche ich, sobald sie erledigt sind.</p>
+
+    <h2>8. Deine Rechte</h2>
+    <p>Du kannst von mir Auskunft über Deine gespeicherten Daten verlangen, sie berichtigen oder löschen lassen, der Verarbeitung widersprechen oder ihre Einschränkung verlangen. Deinen Anzeigenamen änderst Du selbst im Profil. Schreib mir dazu einfach an die oben genannte Adresse oder über das Kontaktformular.</p>
+    <p>Außerdem kannst Du Dich bei einer Datenschutzaufsichtsbehörde beschweren. Für mich zuständig ist der Landesbeauftragte für Datenschutz und Informationsfreiheit Mecklenburg-Vorpommern.</p>
+
+    <h2>9. Links zu Online-Shops</h2>
+    <p>Die Wünsche verlinken auf Online-Shops. Erst wenn Du einen solchen Link anklickst, erhält der jeweilige Shop Daten von Dir. Dafür gelten dessen eigene Datenschutzhinweise.</p>
+  </article>
+</div></div>
 <div class="overlay" id="help-overlay" hidden><div class="sheet help" id="help-sheet" role="dialog" aria-modal="true" aria-label="Nachricht an Laurin">
   <button class="x" id="help-x" type="button" aria-label="Schließen">×</button>
   <div id="help-form">
@@ -693,6 +778,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     window.scrollTo(0, 0);
   }
+
+
+  // ---- Impressum und Datenschutz: auf jeder Seite ueber die Fusszeile erreichbar, auch ohne Anmeldung ----
+  var legalScroll = 0;
+  function openLegal(which) {
+    if (which !== "impressum" && which !== "datenschutz") { return; }
+    $("l-impressum").hidden = which !== "impressum";
+    $("l-datenschutz").hidden = which !== "datenschutz";
+    if ($("legal").hidden) { legalScroll = window.scrollY; }
+    $("legal").hidden = false;
+    $("legal").scrollTop = 0;
+    document.body.classList.add("legal-open");
+  }
+  function closeLegal() {
+    if ($("legal").hidden) { return; }
+    $("legal").hidden = true;
+    document.body.classList.remove("legal-open");
+    if (/^#(impressum|datenschutz)$/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } }
+    window.scrollTo(0, legalScroll);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-legal]"), function (b) {
+    b.addEventListener("click", function (e) { e.stopPropagation(); openLegal(b.getAttribute("data-legal")); });
+  });
+  $("legal-back").addEventListener("click", closeLegal);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLegal(); } });
+  // direkte Adresse: .../meinwunschzettel/#impressum oder #datenschutz
+  if (/^#(impressum|datenschutz)$/.test(location.hash)) { openLegal(location.hash.slice(1)); }
+  window.addEventListener("hashchange", function () { if (/^#(impressum|datenschutz)$/.test(location.hash)) { openLegal(location.hash.slice(1)); } });
 
   // ---- Menue oben rechts ----
   function closeMenu() { $("menu").hidden = true; $("b-menu").setAttribute("aria-expanded", "false"); }
