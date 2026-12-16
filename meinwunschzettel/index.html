@@ -494,6 +494,10 @@ body.legal-open { overflow: hidden; }
 .infobtn { transition: bottom 360ms cubic-bezier(0.4, 0, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { .fab, .infobtn { transition: none; } }
 
+/* Balken oben links im Bild untereinander: wer zugesagt hat (schwarz), darunter "Mitschenken erwuenscht" (rot) */
+.tile .badges { position: absolute; left: 16px; top: 16px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(100% - 32px); }
+.tile .badges .badge { position: static; max-width: 100%; }
+
 </style>
 </head>
 <body class="intro">
@@ -578,7 +582,7 @@ body.legal-open { overflow: hidden; }
       <div class="tools" id="tools">
         <div class="toolseg" id="toolseg">
           <button class="toolbtn" id="b-filter" type="button" aria-label="Filtern und sortieren" aria-haspopup="true" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2.500M10.500 4H21M3 12h10.500M18.500 12H21M3 20h4.500M12.500 20H21"/><circle cx="8" cy="4" r="2.500"/><circle cx="16" cy="12" r="2.500"/><circle cx="10" cy="20" r="2.500"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.500 6.500H7M11 6.500h9.500M3.500 12.500H13M17 12.500h3.500M3.500 18.500H9M13 18.500h7.500"/><circle cx="9" cy="6.500" r="2"/><circle cx="15" cy="12.500" r="2"/><circle cx="11" cy="18.500" r="2"/></svg>
             <span class="tooldot" id="filter-dot" hidden></span>
           </button>
           <button class="tooltab" id="tab-filter" type="button" aria-label="Filtern" hidden>
@@ -604,11 +608,10 @@ body.legal-open { overflow: hidden; }
           </div>
           <div id="p-sort">
           <div class="ptitle">Sortieren</div>
-          <button class="popt on" data-sort="default" type="button" role="radio">Empfohlen</button>
+          <button class="popt on" data-sort="up" type="button" role="radio">Preis, niedrig bis hoch</button>
+          <button class="popt" data-sort="down" type="button" role="radio">Preis, hoch bis niedrig</button>
           <button class="popt" data-sort="az" type="button" role="radio">Name, A bis Z</button>
           <button class="popt" data-sort="za" type="button" role="radio">Name, Z bis A</button>
-          <button class="popt" data-sort="up" type="button" role="radio">Preis, niedrig bis hoch</button>
-          <button class="popt" data-sort="down" type="button" role="radio">Preis, hoch bis niedrig</button>
           </div>
           <button class="primary" id="b-filter-done" type="button">Fertig</button>
         </div>
@@ -1036,7 +1039,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var wishes = [];        // sichtbare Wuensche
   var status = {};        // wish_id -> Zustand
   var filter = "all";
-  var sortBy = "default"; // "default", "az", "up", "down"
+  var sortBy = "up"; // "up" (Standard), "down", "az", "za"
   var query = "";
   var view = "catalog";   // "catalog" oder "basket"
   var tileError = {};     // wish_id -> Meldung
@@ -1138,7 +1141,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("fab").hidden = me.owner;
     $("b-bell").classList.toggle("off", !!me.owner);   // der Besitzer bekommt keine Nachrichten
     $("b-help").classList.toggle("off", !!me.owner);   // und schreibt sich nicht selbst
-    filter = "all"; sortBy = "default"; query = ""; $("q").value = ""; $("q-clear").hidden = true; closePanel(); tileError = {}; withdrawAsk = null; lastCount = -1;
+    filter = "all"; sortBy = "up"; query = ""; $("q").value = ""; $("q-clear").hidden = true; closePanel(); tileError = {}; withdrawAsk = null; lastCount = -1;
     setChip();
     setView("catalog");
     loadCatalog();
@@ -1237,9 +1240,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       c.classList.toggle("on", on);
       c.setAttribute("aria-checked", on ? "true" : "false");
     });
-    $("filter-dot").hidden = (filter === "all" && sortBy === "default");
+    $("filter-dot").hidden = (filter === "all" && sortBy === "up");
     $("dot-filter").hidden = (filter === "all");
-    $("dot-sort").hidden = (sortBy === "default");
+    $("dot-sort").hidden = (sortBy === "up");
   }
   var panelTab = "filter";
   function showTab(tab) {
@@ -1522,16 +1525,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   // ---- Kachel ----
+  // Liefert die Balken oben links im Bild: zuerst, wer zugesagt hat (schwarz), darunter ggf. "Mitschenken erwünscht" (rot)
   function badgeFor(st) {
-    var b = null;
-    if (st.mine) { b = el("span", "badge", "Von Dir zugesagt"); }
-    else if (st.kind === "taken") { b = el("span", "badge", st.names.length ? "Zugesagt von " + joinNames(st.names) : "Vergeben"); }
-    else if (st.kind === "join") { b = el("span", "badge join", "Mitschenken erwünscht"); }
+    var box = el("div", "badges"), b;
+    if (st.mine) { box.appendChild(el("span", "badge", "Von Dir zugesagt")); }
+    else if (st.kind === "taken" || st.kind === "join") {
+      box.appendChild(el("span", "badge", st.names && st.names.length ? "Zugesagt von " + joinNames(st.names) : (st.kind === "join" ? "Zugesagt" : "Vergeben")));
+    }
     else if (st.kind === "reserved") {
       b = el("span", "badge" + (st.mineReserved ? " join" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
       b.appendChild(timerSpan(st.deadline));
+      box.appendChild(b);
     }
-    return b;
+    if (st.kind === "join") { box.appendChild(el("span", "badge join", "Mitschenken erwünscht")); }
+    return box.childElementCount ? box : null;
   }
   function actionsFor(w, st) {
     var actions = el("div", "actions");
