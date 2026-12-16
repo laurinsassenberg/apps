@@ -1563,7 +1563,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var inp = el("input"); inp.id = "p-name"; inp.type = "text"; inp.maxLength = 40; inp.autocomplete = "nickname"; inp.value = me.name;
     var hint = el("p", "small", me.owner
       ? "So wirst Du auf der Seite angesprochen."
-      : "Unter diesem Namen sehen Dich die anderen Gäste, sobald Du ein Geschenk zusagst.");
+      : "Unter diesem Namen sehen Dich die anderen Gäste.");
     var note = el("div", "msg"); note.setAttribute("role", "status");
     var save = button("primary", "Namen speichern", function () {
       var name = inp.value.trim().replace(/\s+/g, " ");
