@@ -488,6 +488,12 @@ body.legal-open { overflow: hidden; }
 .imenu-item:disabled { color: #b4b4b4; cursor: default; }
 .imenu-item.ask { color: #d6001c; font-weight: 700; }
 
+/* Geschenkekorb taucht in "Mein Bereich" nach unten weg und kommt im Wunschzettel zurueck */
+.fab { transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1), opacity 260ms ease; }
+.fab.away { transform: translateY(130px); opacity: 0; pointer-events: none; }
+.infobtn { transition: bottom 360ms cubic-bezier(0.4, 0, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .fab, .infobtn { transition: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -1175,8 +1181,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var text = infoText();
     closeInfo();
     $("b-info").hidden = !text;
-    $("b-info").classList.toggle("low", !!me.owner);
-    $("info-bubble").classList.toggle("low", !!me.owner);
+    var noFab = !!me.owner || view === "basket";   // ohne Geschenkekorb rueckt der i-Knopf an dessen Platz
+    $("b-info").classList.toggle("low", noFab);
+    $("info-bubble").classList.toggle("low", noFab);
   }
 
   var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
@@ -1217,6 +1224,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("section").textContent = "Mein Bereich";
     $("wordclip").hidden = (v === "basket");
     $("section").hidden = (v !== "basket");
+    $("fab").classList.toggle("away", v === "basket");   // in "Mein Bereich" taucht der Geschenkekorb nach unten weg
     withdrawAsk = null;
     window.scrollTo(0, 0);
     render();
