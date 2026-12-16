@@ -277,6 +277,13 @@ main.wide { padding-bottom: 96px; }
 .tile .titlelink { min-height: 2.5em; }
 .tile .cat { min-height: 1.4em; }
 
+/* ---- Kopfzeile bleibt erreichbar ---- */
+main.wide .brand { position: sticky; top: 0; z-index: 25; background: #ffffff; padding: 12px 0; margin: -12px 0 24px; height: 64px; transition: transform 260ms ease, box-shadow 200ms ease; }
+main.wide .brand.stuck { box-shadow: 0 1px 0 #e6e6e6; }
+main.wide .brand.away { transform: translateY(-110%); }
+main.wide .menu { top: 62px; }
+@media (prefers-reduced-motion: reduce) { main.wide .brand { transition: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -1451,6 +1458,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   $("q-clear").addEventListener("click", function () { $("q").value = ""; query = ""; this.hidden = true; render(); $("q").focus(); });
   $("fab").addEventListener("click", function () { if (view === "basket") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { setView("basket"); } });
   $("b-basket-back").addEventListener("click", function () { setView("catalog"); });
+  // ---- Kopfzeile: beim Herunterscrollen weg, beim Hochscrollen sofort wieder da ----
+  (function () {
+    var brand = document.querySelector(".brand");
+    var lastY = window.scrollY || 0, ticking = false;
+    function update() {
+      ticking = false;
+      var y = Math.max(0, window.scrollY || 0);
+      var d = y - lastY;
+      brand.classList.toggle("stuck", y > 24);
+      var menuOpen = $("b-menu").getAttribute("aria-expanded") === "true";
+      if (y < 90 || menuOpen || !$("overlay").hidden) { brand.classList.remove("away"); }
+      else if (d > 6) { brand.classList.add("away"); }
+      else if (d < -6) { brand.classList.remove("away"); }
+      if (Math.abs(d) > 6 || y < 90) { lastY = y; }
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+  })();
+
   $("b-detail-back").addEventListener("click", function () {
     if (history.state && history.state.wzDetail) { history.back(); } else { leaveDetail(); }
   });
