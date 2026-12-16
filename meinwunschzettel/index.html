@@ -333,6 +333,14 @@ main.wide .tools .panel { top: 68px; }
 /* ---- Etikett mit Namen darf nicht ueber das Bild hinauslaufen ---- */
 .tile .badge { max-width: calc(100% - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ---- Herz unter Favoriten: erst "Entfernen" zeigen, dann entfernen ---- */
+.tile .heart { border-radius: 999px; overflow: hidden; white-space: nowrap; transition: width 240ms cubic-bezier(0.3, 0, 0.2, 1); }
+.tile .heart .lbl { display: none; font-size: 14px; font-weight: 700; color: #d6001c; }
+.tile .heart.ask { width: 112px; border-color: #f0c2c8; }
+.tile .heart.ask svg { display: none; }
+.tile .heart.ask .lbl { display: inline; animation: appear 200ms ease 80ms both; }
+@media (prefers-reduced-motion: reduce) { .tile .heart { transition: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -1185,10 +1193,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function heart(w) {
     var h = el("button", "heart" + (favs[w.id] ? " on" : ""));
     h.type = "button";
-    h.innerHTML = HEART;
+    h.innerHTML = HEART + '<span class="lbl">Entfernen</span>';
     h.setAttribute("aria-pressed", favs[w.id] ? "true" : "false");
     h.setAttribute("aria-label", favs[w.id] ? "Aus den Favoriten entfernen" : "Zu den Favoriten");
-    h.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(w, h); });
+    h.addEventListener("click", function (e) {
+      e.stopPropagation();
+      // Nur unter "Favoriten": erst nachfragen, damit ein Fehlklick die Kachel nicht sofort entfernt
+      var inFavs = (view === "basket" && meTab === "favs");
+      if (inFavs && favs[w.id] && !h.classList.contains("ask")) {
+        h.classList.add("ask");
+        h.setAttribute("aria-label", "Wirklich aus den Favoriten entfernen");
+        clearTimeout(h.askTimer);
+        h.askTimer = setTimeout(function () {
+          h.classList.remove("ask");
+          h.setAttribute("aria-label", "Aus den Favoriten entfernen");
+        }, 5000);
+        return;
+      }
+      clearTimeout(h.askTimer);
+      h.classList.remove("ask");
+      toggleFav(w, h);
+    });
     return h;
   }
   function toggleFav(w, h) {
