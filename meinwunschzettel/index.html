@@ -370,6 +370,16 @@ button.primary, button.secondary { border-radius: 999px; }
 /* ---- Mitschenken erwuenscht: rot mit weisser Schrift ---- */
 .tile .badge.join { background: #d6001c; color: #ffffff; border: 0; }
 
+/* ---- Nicht mehr erreichbare Wuensche deutlich grauer, Reservierungs-Timer in Rot ---- */
+.tile.gone { background: #ececec; border-color: #dedede; }
+.tile.gone .pic { background: #e2e2e2; }
+.tile.gone .pic img { filter: grayscale(1); opacity: 0.32; }
+.tile.gone .pic .ph { opacity: 0.3; }
+.tile.gone .body { opacity: 0.42; }
+.tile.gone .heart { background: #f6f6f6; }
+.timer { background: #d6001c; color: #ffffff; }
+.timer.low .dot { animation-duration: 0.5s; }
+
 </style>
 </head>
 <body class="intro">
@@ -1092,7 +1102,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (st.kind === "taken") { b = el("span", "badge", st.names.length ? "Zugesagt von " + joinNames(st.names) : "Vergeben"); }
     else if (st.kind === "join") { b = el("span", "badge join", "Mitschenken erwünscht"); }
     else if (st.kind === "reserved") {
-      b = el("span", "badge" + (st.mineReserved ? "" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
+      b = el("span", "badge" + (st.mineReserved ? " join" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
       b.appendChild(timerSpan(st.deadline));
     }
     return b;
@@ -1120,7 +1130,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function tile(w) {
     var st = stateOf(w);
     var dimmed = (st.kind === "taken" && !st.mine) || st.kind === "reserved";
-    var t = el("article", "tile" + (dimmed ? " taken" : ""));
+    // "gone": fuer mich nicht mehr erreichbar (von anderen zugesagt oder gerade reserviert), deutlich grauer
+    var gone = (st.kind === "taken" && !st.mine) || (st.kind === "reserved" && !st.mineReserved);
+    var t = el("article", "tile" + (dimmed ? " taken" : "") + (gone ? " gone" : ""));
     t.setAttribute("data-wish", w.id);
 
     var pic = el("div", "pic");
