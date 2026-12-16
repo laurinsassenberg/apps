@@ -477,6 +477,17 @@ body.legal-open { overflow: hidden; }
 .legal .lstand { font-size: 13px; color: #8c8c8c; margin-bottom: 18px; }
 @media (prefers-reduced-motion: reduce) { .legal { animation: none; } }
 
+/* Drei Punkte im Nachrichtenbereich */
+.inbox-head { position: relative; align-items: center; padding-top: 4px; padding-bottom: 8px; }
+.idots { flex: none; width: 36px; height: 32px; margin: 0 -6px 0 0; padding: 0; border: 0; border-radius: 10px; background: none; color: #3c3c3c; display: flex; align-items: center; justify-content: center; }
+.idots[hidden], .imenu[hidden] { display: none; }
+.idots:hover, .idots[aria-expanded="true"] { background: #f5f5f5; color: #000000; }
+.imenu { position: absolute; right: 0; top: 38px; z-index: 5; min-width: 230px; background: #ffffff; border: 1px solid #e6e6e6; border-radius: 14px; padding: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); animation: appear 140ms ease both; }
+.imenu-item { display: block; width: 100%; text-align: left; font-size: 15px; padding: 11px 12px; border: 0; border-radius: 9px; background: none; color: #000000; }
+.imenu-item:not(:disabled):hover { background: #f5f5f5; }
+.imenu-item:disabled { color: #b4b4b4; cursor: default; }
+.imenu-item.ask { color: #d6001c; font-weight: 700; }
+
 </style>
 </head>
 <body class="intro">
@@ -495,7 +506,12 @@ body.legal-open { overflow: hidden; }
       <button class="menu-item" id="b-logout" type="button">Abmelden</button>
     </nav>
     <div class="menu inbox" id="inbox" role="region" aria-label="Nachrichten" hidden>
-      <div class="menu-who inbox-head"><span>Nachrichten</span><button class="link" id="inbox-all" type="button" hidden>Alle gelesen</button></div>
+      <div class="menu-who inbox-head"><span>Nachrichten</span><button class="idots" id="inbox-more" type="button" aria-label="Weitere Aktionen" aria-haspopup="true" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="19" cy="12" r="1.800"/></svg></button>
+        <div class="imenu" id="inbox-menu" hidden>
+          <button class="imenu-item" id="inbox-all" type="button">Alle als gelesen markieren</button>
+          <button class="imenu-item" id="inbox-clear" type="button">Alle löschen</button>
+        </div>
+      </div>
       <div id="inbox-list"></div>
     </div>
   </header>
@@ -1287,7 +1303,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     list.textContent = "";
     var unread = [];
     news.forEach(function (n) { if (n.is_new) { unread.push(n.id); } });
-    $("inbox-all").hidden = unread.length === 0;
+    $("inbox-more").hidden = news.length === 0;
+    $("inbox-all").disabled = unread.length === 0;
+    if (!news.length) { closeInboxMenu(); }
     if (!news.length) {
       list.appendChild(el("p", "inbox-empty", "Noch keine Nachrichten. Hier erfährst Du, wenn ein Wunsch zugesagt oder wieder frei wird und wenn sich bei einem gemeinsamen Geschenk etwas ändert."));
       return;
@@ -1316,8 +1334,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       list.appendChild(row);
     });
   }
+  var clearAsk = false, clearTimer = null, newsClearing = false;
+  function closeInboxMenu() {
+    $("inbox-menu").hidden = true; $("inbox-more").setAttribute("aria-expanded", "false");
+    clearAsk = false; clearTimeout(clearTimer); $("inbox-clear").textContent = "Alle löschen"; $("inbox-clear").classList.remove("ask");
+  }
   function closeInbox() {
     if ($("inbox").hidden) { return; }
+    closeInboxMenu();
     $("inbox").hidden = true; $("b-bell").setAttribute("aria-expanded", "false");
   }
   function openInbox() {
@@ -1327,9 +1351,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   $("b-bell").addEventListener("click", function (e) { e.stopPropagation(); if ($("inbox").hidden) { openInbox(); } else { closeInbox(); } });
   $("inbox").addEventListener("click", function (e) { e.stopPropagation(); });
+  $("inbox-more").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if ($("inbox-menu").hidden) { $("inbox-menu").hidden = false; $("inbox-more").setAttribute("aria-expanded", "true"); } else { closeInboxMenu(); }
+  });
+  $("inbox").addEventListener("click", function (e) { if (!$("inbox-menu").hidden && !$("inbox-menu").contains(e.target)) { closeInboxMenu(); } });
   $("inbox-all").addEventListener("click", function () {
     var ids = []; news.forEach(function (n) { if (n.is_new) { ids.push(n.id); } });
+    closeInboxMenu();
     markRead(ids);
+  });
+  // Alle loeschen: erst der zweite Klick loescht, die Nachfrage faellt nach fuenf Sekunden zurueck
+  $("inbox-clear").addEventListener("click", function () {
+    if (!clearAsk) {
+      clearAsk = true; $("inbox-clear").textContent = "Wirklich alle löschen?"; $("inbox-clear").classList.add("ask");
+      clearTimeout(clearTimer); clearTimer = setTimeout(function () { clearAsk = false; $("inbox-clear").textContent = "Alle löschen"; $("inbox-clear").classList.remove("ask"); }, 5000);
+      return;
+    }
+    closeInboxMenu();
+    news = []; readIds = {}; newsClearing = true;
+    renderNews();
+    db.rpc("delete_my_notices").then(function () { newsClearing = false; }, function () { newsClearing = false; });
   });
   $("b-menu").addEventListener("click", closeInbox);
   document.addEventListener("click", closeInbox);
@@ -1403,7 +1445,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         favs = {};
         (res[2].data || []).forEach(function (r) { favs[r.wish_id] = true; });
       }
-      if (res[3] && !res[3].error) {
+      if (res[3] && !res[3].error && !newsClearing) {
         news = res[3].data || [];
         var still = {};   // lokal schon Gelesenes nicht wieder als neu zeigen, solange der Server hinterherhinkt
         news.forEach(function (x) { if (x.is_new && readIds[x.id]) { x.is_new = false; still[x.id] = true; } });
