@@ -330,6 +330,9 @@ main.wide .tools .panel { top: 68px; }
 .profile .pval { font-size: 16px; word-break: break-all; }
 .profile button.secondary { max-width: 320px; }
 
+/* ---- Etikett mit Namen darf nicht ueber das Bild hinauslaufen ---- */
+.tile .badge { max-width: calc(100% - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 </style>
 </head>
 <body class="intro">
@@ -383,7 +386,7 @@ main.wide .tools .panel { top: 68px; }
 
   <section class="screen" id="s-register" hidden>
     <h1>Schön, dass Du dabei bist.</h1>
-    <p>Noch zwei Angaben für Deine Registrierung, dann bist Du drin. Deinen Namen sehen andere Gäste nur, wenn Ihr gemeinsam etwas schenkt.</p>
+    <p>Noch zwei Angaben für Deine Registrierung, dann bist Du drin. Deinen Namen sehen die anderen Gäste, sobald Du ein Geschenk zusagst.</p>
     <form id="f-register" novalidate>
       <label for="name">Dein Name</label>
       <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="z. B. Anna" required>
@@ -851,7 +854,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (view === "catalog") {
       return me.owner
         ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
-        : "Hier kannst Du Dir aussuchen, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
+        : "Hier kannst Du Dir aussuchen, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste mit Deinem Namen als vergeben. Ich selbst sehe nicht, wer was schenkt.";
     }
     if (view === "basket" && meTab === "favs") {
       return "Hier findest Du alle Wünsche, die Du mit einem Herz markiert hast. Deine Favoriten siehst nur Du, sie reservieren nichts.";
@@ -1049,7 +1052,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function badgeFor(st) {
     var b = null;
     if (st.mine) { b = el("span", "badge", "Von Dir zugesagt"); }
-    else if (st.kind === "taken") { b = el("span", "badge", "Vergeben"); }
+    else if (st.kind === "taken") { b = el("span", "badge", st.names.length ? "Zugesagt von " + joinNames(st.names) : "Vergeben"); }
     else if (st.kind === "join") { b = el("span", "badge soft", "Mitschenken erwünscht"); }
     else if (st.kind === "reserved") {
       b = el("span", "badge" + (st.mineReserved ? "" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
@@ -1125,7 +1128,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return joinNames(st.names) + (st.names.length > 1 ? " schenken das gemeinsam und freuen sich" : " schenkt das und freut sich")
         + " über weitere Beteiligung. Wer wie viel gibt, klärt Ihr untereinander.";
     }
-    if (st.kind === "taken") { return st.mineExpired ? "Inzwischen hat sich jemand anderes diesen Wunsch gesichert." : "Dieser Wunsch ist schon vergeben."; }
+    if (st.kind === "taken") {
+      var who = st.names.length ? joinNames(st.names) : "";
+      if (st.mineExpired) { return "Inzwischen hat sich " + (who || "jemand anderes") + " diesen Wunsch gesichert."; }
+      return "Dieser Wunsch ist schon vergeben." + (who ? " Zugesagt von " + who + "." : "");
+    }
     if (st.kind === "reserved" && st.mineReserved) { return "Für Dich reserviert. Sag bitte innerhalb der Zeit zu, sonst wird der Wunsch wieder für alle freigegeben."; }
     if (st.kind === "reserved") { return "Gerade hat jemand diesen Wunsch reserviert. Wird er nicht rechtzeitig zugesagt, ist er wieder frei."; }
     return "Dieser Wunsch ist noch frei.";
@@ -1556,7 +1563,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var inp = el("input"); inp.id = "p-name"; inp.type = "text"; inp.maxLength = 40; inp.autocomplete = "nickname"; inp.value = me.name;
     var hint = el("p", "small", me.owner
       ? "So wirst Du auf der Seite angesprochen."
-      : "Unter diesem Namen sehen Dich andere Gäste, wenn Ihr gemeinsam schenkt.");
+      : "Unter diesem Namen sehen Dich die anderen Gäste, sobald Du ein Geschenk zusagst.");
     var note = el("div", "msg"); note.setAttribute("role", "status");
     var save = button("primary", "Namen speichern", function () {
       var name = inp.value.trim().replace(/\s+/g, " ");
