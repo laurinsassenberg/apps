@@ -1841,7 +1841,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     filter = "all"; tileError = {};
     setChip(); setView("catalog");
   });
-  $("m-basket").addEventListener("click", function () { closeMenu(); openMe(meTab); });   // zuletzt genutzter Reiter
+  $("m-basket").addEventListener("click", function () { closeMenu(); openMe("gifts"); });   // immer mit "Geschenke" beginnen
   document.addEventListener("click", closeMenu);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); } });
   $("b-logout-reg").addEventListener("click", logout);
