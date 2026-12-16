@@ -1163,7 +1163,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } else if (st.kind === "reserved" && st.mineReserved) {
         actions.appendChild(button("primary", "Jetzt zusagen", function () { openSheet(w, "reserved"); }));
       } else if (st.kind === "join") {
-        actions.appendChild(button("primary", "Ich beteilige mich", function () { openSheet(w, "join"); }));
+        actions.appendChild(button("primary", "Ich möchte mich beteiligen", function () { openSheet(w, "join"); }));
       } else if (st.kind === "free") {
         actions.appendChild(button("primary", "Das möchte ich schenken", function () { reserve(w, this); }));
       }
@@ -1730,7 +1730,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var total = groups.reserved.length + groups.confirmed.length + groups.joined.length + groups.expired.length;
     $("basket-intro").textContent = total === 0 ? "Du hast noch nichts ausgesucht." : "";
     $("basket-intro").hidden = total !== 0;
-    [["reserved", "Reserviert, noch nicht zugesagt"], ["confirmed", "Verbindlich zugesagt"], ["joined", "Meine Beteiligungen"], ["expired", "Abgelaufen"]].forEach(function (g) {
+    [["reserved", "Reserviert, noch nicht zugesagt"], ["confirmed", "Meine Zusagen"], ["joined", "Meine Beteiligungen"], ["expired", "Abgelaufen"]].forEach(function (g) {
       if (!groups[g[0]].length) { return; }
       list.appendChild(el("div", "bsec", g[1]));
       groups[g[0]].forEach(function (p) { list.appendChild(basketItem(p[0], p[1], g[0])); });
