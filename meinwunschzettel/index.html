@@ -289,6 +289,19 @@ main.wide .menu { top: 62px; }
 .totop[hidden] { display: none; }
 .totop:active { background: #e6e6e6; }
 
+/* ---- Hinweis als Sprechblase am i-Knopf ---- */
+#home-intro { display: none; }
+#basket-intro[hidden] { display: none; }
+.infobtn { position: fixed; right: 30px; bottom: 96px; z-index: 30; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #d9d9d9; background: #ffffff; color: #000000; font-family: "Cardo", Georgia, serif; font-weight: 700; font-size: 22px; line-height: 1; padding: 0 0 2px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+.infobtn[hidden] { display: none; }
+.infobtn.low { bottom: 24px; }
+.infobtn[aria-expanded="true"] { background: #000000; border-color: #000000; color: #ffffff; }
+.bubble { position: fixed; right: 20px; bottom: 154px; z-index: 30; width: 320px; max-width: calc(100vw - 40px); padding: 16px 18px; border-radius: 16px; border: 1px solid #e6e6e6; background: #ffffff; color: #000000; font-size: 15px; line-height: 1.55; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); transform-origin: calc(100% - 32px) calc(100% + 36px); transform: scale(0.08); opacity: 0; visibility: hidden; transition: transform 320ms cubic-bezier(0.3, 0, 0.2, 1), opacity 220ms ease, visibility 0s linear 320ms; cursor: pointer; }
+.bubble.low { bottom: 82px; }
+.bubble.open { transform: none; opacity: 1; visibility: visible; transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease, visibility 0s; }
+.bubble::after { content: ""; position: absolute; right: 25px; bottom: -8px; width: 14px; height: 14px; background: #ffffff; border-right: 1px solid #e6e6e6; border-bottom: 1px solid #e6e6e6; transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .bubble, .bubble.open { transition: opacity 120ms ease, visibility 0s; transform: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -431,6 +444,8 @@ main.wide .menu { top: 62px; }
   </svg>
   <span class="fab-count" id="fab-count" hidden>0</span>
 </button>
+<div id="info-bubble" class="bubble" role="status"></div>
+<button id="b-info" class="infobtn" type="button" aria-label="Hinweis anzeigen" aria-expanded="false" hidden>i</button>
 <button id="to-top" class="totop" type="button" aria-label="Nach oben" hidden>
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M12 5l-6 6M12 5l6 6"/></svg>
 </button>
@@ -468,7 +483,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     screens.forEach(function (s) { $(s).hidden = (s !== id); });
     document.querySelector("main").classList.toggle("wide", id === "s-home");
     $("b-menu").hidden = (id !== "s-home");
-    if (id !== "s-home") { $("fab").hidden = true; $("overlay").hidden = true; document.body.style.overflow = ""; $("wordclip").hidden = false; $("section").hidden = true; $("to-top").hidden = true; }
+    if (id !== "s-home") { $("fab").hidden = true; $("overlay").hidden = true; document.body.style.overflow = ""; $("wordclip").hidden = false; $("section").hidden = true; $("to-top").hidden = true; $("b-info").hidden = true; $("info-bubble").classList.remove("open"); }
     closeMenu();
     if (id === "s-home") { enterHome(); }
     if (!noFocus && id !== "s-home") {
@@ -781,15 +796,50 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   // ---- Einstieg ----
   function enterHome() {
-    $("home-intro").textContent = me.owner
-      ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
-      : "Suche Dir hier gerne aus, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
+    infoSeen = {};
     $("m-basket").hidden = me.owner;
     $("fab").hidden = me.owner;
     filter = "all"; sortBy = "default"; query = ""; $("q").value = ""; $("q-clear").hidden = true; closePanel(); tileError = {}; withdrawAsk = null; lastCount = -1;
     setChip();
     setView("catalog");
     loadCatalog();
+  }
+
+  // ---- Hinweis: Sprechblase, die sich nach fuenf Sekunden in den i-Knopf zurueckzieht ----
+  var infoSeen = {};        // je Bereich nur beim ersten Betreten von selbst zeigen
+  var infoTimer = null;
+  function infoText() {
+    if (view === "catalog") {
+      return me.owner
+        ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
+        : "Suche Dir hier gerne aus, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste als vergeben. Ich selbst sehe nicht, wer was schenkt.";
+    }
+    if (view === "basket") {
+      return "Hier liegen alle Geschenke, die Du reserviert oder zugesagt hast, und alle, an denen Du Dich beteiligen möchtest. Reservierte Geschenke musst Du bitte innerhalb der angegebenen Zeit zusagen, sonst werden sie wieder für alle freigegeben.";
+    }
+    return null;
+  }
+  function closeInfo() {
+    clearTimeout(infoTimer); infoTimer = null;
+    $("info-bubble").classList.remove("open");
+    $("b-info").setAttribute("aria-expanded", "false");
+  }
+  function openInfo(auto) {
+    var text = infoText();
+    if (!text) { return; }
+    clearTimeout(infoTimer);
+    $("info-bubble").textContent = text;
+    $("info-bubble").classList.add("open");
+    $("b-info").setAttribute("aria-expanded", "true");
+    infoTimer = auto ? setTimeout(closeInfo, 5000) : null;
+  }
+  function updateInfo() {
+    var text = infoText();
+    closeInfo();
+    $("b-info").hidden = !text;
+    $("b-info").classList.toggle("low", !!me.owner);
+    $("info-bubble").classList.toggle("low", !!me.owner);
+    if (text && !infoSeen[view]) { infoSeen[view] = true; setTimeout(function () { if (infoText() === text) { openInfo(true); } }, 350); }
   }
 
   var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
@@ -821,6 +871,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     withdrawAsk = null;
     window.scrollTo(0, 0);
     render();
+    updateInfo();
   }
 
   function setChip() {
@@ -1425,9 +1476,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (st.mineExpired) { groups.expired.push([w, st]); }
     });
     var total = groups.reserved.length + groups.confirmed.length + groups.joined.length + groups.expired.length;
-    $("basket-intro").textContent = total === 0
-      ? "Du hast noch nichts ausgesucht."
-      : "Hier liegen alle Geschenke, die Du reserviert oder zugesagt hast, und alle, an denen Du Dich beteiligen möchtest. Reservierte Geschenke musst Du bitte innerhalb der angegebenen Zeit zusagen, sonst werden sie wieder für alle freigegeben.";
+    $("basket-intro").textContent = total === 0 ? "Du hast noch nichts ausgesucht." : "";
+    $("basket-intro").hidden = total !== 0;
     [["reserved", "Reserviert, noch nicht zugesagt"], ["confirmed", "Verbindlich zugesagt"], ["joined", "Meine Beteiligungen"], ["expired", "Abgelaufen"]].forEach(function (g) {
       if (!groups[g[0]].length) { return; }
       list.appendChild(el("div", "bsec", g[1]));
@@ -1466,6 +1516,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   $("q-clear").addEventListener("click", function () { $("q").value = ""; query = ""; this.hidden = true; render(); $("q").focus(); });
   $("fab").addEventListener("click", function () { if (view === "basket") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { setView("basket"); } });
   $("b-basket-back").addEventListener("click", function () { setView("catalog"); });
+  $("b-info").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if ($("info-bubble").classList.contains("open")) { closeInfo(); } else { openInfo(false); }
+  });
+  $("info-bubble").addEventListener("click", function (e) { e.stopPropagation(); closeInfo(); });
+  document.addEventListener("click", closeInfo);
   // ---- Kopfzeile: beim Herunterscrollen weg, beim Hochscrollen sofort wieder da ----
   (function () {
     var brand = document.querySelector(".brand");
