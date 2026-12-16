@@ -349,6 +349,19 @@ main.wide .tools .panel { top: 68px; }
 /* ---- Hauptknoepfe voll abgerundet wie die Suchleiste ---- */
 button.primary, button.secondary { border-radius: 999px; }
 
+/* ---- Rundungen laufen parallel: Aussenradius = Knopfradius (25) + Abstand zum Rand ---- */
+.tile { border-radius: 41px; }
+.tile .actions { padding: 16px; }
+.tile .body { padding: 18px 20px 0; }
+.tile .badge { left: 16px; top: 16px; max-width: calc(100% - 32px); }
+.tile .heart { right: 16px; bottom: 16px; }
+.tile .heart.rm { top: 16px; right: 16px; bottom: auto; }
+.bitem { border-radius: 41px; }
+.bitem .pic { border-radius: 25px; }
+.panel { border-radius: 33px; }
+.panel .ptitle { padding-left: 16px; }
+.panel .popt { border-radius: 25px; padding-left: 16px; padding-right: 14px; }
+
 </style>
 </head>
 <body class="intro">
