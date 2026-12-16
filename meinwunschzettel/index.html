@@ -367,6 +367,9 @@ button.primary, button.secondary { border-radius: 999px; }
 .bitem .confirm button.primary { margin-top: 16px; }
 .bitem .confirm .row { margin-top: 14px; display: flex; justify-content: center; }
 
+/* ---- Mitschenken erwuenscht: rot mit weisser Schrift ---- */
+.tile .badge.join { background: #d6001c; color: #ffffff; border: 0; }
+
 </style>
 </head>
 <body class="intro">
@@ -1087,7 +1090,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var b = null;
     if (st.mine) { b = el("span", "badge", "Von Dir zugesagt"); }
     else if (st.kind === "taken") { b = el("span", "badge", st.names.length ? "Zugesagt von " + joinNames(st.names) : "Vergeben"); }
-    else if (st.kind === "join") { b = el("span", "badge soft", "Mitschenken erwünscht"); }
+    else if (st.kind === "join") { b = el("span", "badge join", "Mitschenken erwünscht"); }
     else if (st.kind === "reserved") {
       b = el("span", "badge" + (st.mineReserved ? "" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
       b.appendChild(timerSpan(st.deadline));
