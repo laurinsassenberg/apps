@@ -438,7 +438,11 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
 .sheet.help .hgift { margin: 12px 0 0; padding: 12px 14px; background: #f5f5f5; border-radius: 12px; font-size: 14px; line-height: 1.5; color: #3c3c3c; }
 .sheet.help .hrow { justify-content: center; margin-top: 6px; }
 .sheet.help .msg { margin-top: 12px; }
-.sheet.help p.small { margin: 12px 0 0; }
+.sheet.help p.small { margin: 18px 0 0; }
+.sheet.help h2 { margin-bottom: 22px; }
+.sheet.help #h-own label { margin-top: 18px; }
+.sheet.help label { margin-top: 20px; }
+.sheet.help #help-form > label:first-of-type { margin-top: 0; }
 /* Am Handy braucht die Kopfzeile Platz fuer drei Symbole: Logo und Schriftzug gemeinsam etwas kleiner */
 @media (max-width: 430px) {
   main.wide .bell { width: 38px; padding: 7px; }
@@ -449,6 +453,7 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
   main.wide .emblem, main.wide .wordmark, main.wide .wordclip { height: 29px; }
   main.wide .wordclip { margin-left: 6px; }
 }
+.sheet.help #h-send { margin-top: 22px; }
 
 </style>
 </head>
@@ -618,11 +623,10 @@ button.danger:disabled { background: #c8c8c8; cursor: default; }
   <button class="x" id="help-x" type="button" aria-label="Schließen">×</button>
   <div id="help-form">
     <h2>Nachricht an Laurin</h2>
-    <p class="hlead">Etwas funktioniert nicht oder Du hast eine Frage? Schreib mir hier.</p>
     <label for="h-topic">Betreff</label>
     <select id="h-topic">
-      <option value="frage_webseite">Frage zur Webseite</option>
-      <option value="hinweis_webseite">Hinweis zur Webseite (etwas funktioniert nicht)</option>
+      <option value="frage_webseite">Feedback zur Webseite</option>
+      <option value="hinweis_webseite">Problem melden</option>
       <option value="frage_geschenk">Frage zu einem Geschenk</option>
       <option value="sonstiges">Sonstiges</option>
     </select>
