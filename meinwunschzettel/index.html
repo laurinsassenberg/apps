@@ -252,6 +252,24 @@ main.wide { padding-bottom: 96px; }
 .tooltab.on .tooldot { border-color: #000000; }
 @media (prefers-reduced-motion: reduce) { .toolseg { transition: none; } .tooltab { animation: none; } }
 
+/* ---- Schlanke Kachel und Einzelansicht ---- */
+.tile .opens { cursor: pointer; }
+.tile h2 { margin: 6px 0 10px; }
+.tile .titlelink { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; width: 100%; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tile button.shop { padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; }
+#b-detail-back { margin-bottom: 22px; }
+#detail { max-width: 560px; }
+.tile.detail .pic { aspect-ratio: 1 / 1; }
+.tile.detail .pic img { padding: 22px; }
+.tile.detail h1 { font-family: inherit; font-size: 24px; line-height: 1.25; font-weight: 700; margin: 8px 0 10px; }
+.tile.detail .price { font-size: 19px; margin-bottom: 16px; }
+.tile.detail .desc { font-size: 16px; line-height: 1.6; margin: 0 0 14px; }
+.tile.detail a.shop { display: inline-block; font-size: 15px; }
+.dstatus { margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: #f5f5f5; }
+.dstatus .ptitle { padding: 0 0 6px; }
+.dstatus p { margin: 0; font-size: 15px; line-height: 1.55; color: #3c3c3c; }
+.tile.detail.taken .pic img, .tile.detail.taken .body { opacity: 1; }
+
 </style>
 </head>
 <body class="intro">
@@ -365,6 +383,10 @@ main.wide { padding-bottom: 96px; }
       <div class="msg" id="m-home" role="status"></div>
       <div class="grid" id="grid"></div>
       <p class="small" id="grid-empty" hidden></p>
+    </div>
+    <div id="v-detail" hidden>
+      <button class="link" id="b-detail-back" type="button">&larr; Zurück zum Wunschzettel</button>
+      <div id="detail"></div>
     </div>
     <div id="v-basket" hidden>
       <button class="link" id="b-basket-back" type="button">&larr; Zurück zum Wunschzettel</button>
@@ -748,10 +770,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     loadCatalog();
   }
 
+  var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
+  var savedScroll = 0;      // Stelle im Katalog, an die "Zurück" fuehrt
+  function openDetail(w) {
+    savedScroll = window.scrollY || 0;
+    detailId = w.id;
+    try { history.pushState({ wzDetail: w.id }, ""); } catch (e) { /* ohne Verlauf geht es auch */ }
+    setView("detail");
+  }
+  function leaveDetail() {
+    if (view !== "detail") { return; }
+    detailId = null;
+    setView("catalog");
+    window.scrollTo(0, savedScroll);
+  }
+  window.addEventListener("popstate", leaveDetail);   // Zurueck-Taste des Handys
   function setView(v) {
     view = v;
+    if (v !== "detail") { detailId = null; }
+    closePanel();
     $("v-catalog").hidden = (v !== "catalog");
     $("v-basket").hidden = (v !== "basket");
+    $("v-detail").hidden = (v !== "detail");
     $("m-home-link").classList.toggle("on", v === "catalog");
     $("m-basket").classList.toggle("on", v === "basket");
     $("wordclip").hidden = (v === "basket");
@@ -826,6 +866,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function render() {
     renderFab();
     if (view === "basket") { renderBasket(); return; }
+    if (view === "detail") { renderDetail(); return; }
     var grid = $("grid");
     grid.textContent = "";
     var shown = wishes.filter(function (w) {
@@ -877,48 +918,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   // ---- Kachel ----
-  function tile(w) {
-    var st = stateOf(w);
-    var dimmed = (st.kind === "taken" && !st.mine) || st.kind === "reserved";
-    var t = el("article", "tile" + (dimmed ? " taken" : ""));
-    t.setAttribute("data-wish", w.id);
-
-    var pic = el("div", "pic");
-    picInto(pic, w);
-    if (!me.owner) {
-      var b = null;
-      if (st.mine) { b = el("span", "badge", "Von Dir zugesagt"); }
-      else if (st.kind === "taken") { b = el("span", "badge", "Vergeben"); }
-      else if (st.kind === "join") { b = el("span", "badge soft", "Mitschenken erwünscht"); }
-      else if (st.kind === "reserved") {
-        b = el("span", "badge" + (st.mineReserved ? "" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
-        b.appendChild(timerSpan(st.deadline));
-      }
-      if (b) { pic.appendChild(b); }
-      pic.appendChild(heart(w));
+  function badgeFor(st) {
+    var b = null;
+    if (st.mine) { b = el("span", "badge", "Von Dir zugesagt"); }
+    else if (st.kind === "taken") { b = el("span", "badge", "Vergeben"); }
+    else if (st.kind === "join") { b = el("span", "badge soft", "Mitschenken erwünscht"); }
+    else if (st.kind === "reserved") {
+      b = el("span", "badge" + (st.mineReserved ? "" : " soft"), st.mineReserved ? "Für Dich reserviert · " : "Gerade reserviert · ");
+      b.appendChild(timerSpan(st.deadline));
     }
-    t.appendChild(pic);
-
-    var body = el("div", "body");
-    if (w.category) { body.appendChild(el("div", "cat", w.category)); }
-    body.appendChild(el("h2", "", w.title));
-    if (w.description) { body.appendChild(el("p", "desc", w.description)); }
-    var meta = el("div", "meta");
-    meta.appendChild(el("span", "price", priceText(w.price_eur)));
-    var url = safeUrl(w.shop_url);
-    if (url) {
-      var a = el("a", "shop", "Im Online-Shop ansehen");
-      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      meta.appendChild(a);
-    }
-    body.appendChild(meta);
-    if (st.kind === "join" && st.names.length) {
-      body.appendChild(el("p", "who", st.mine
-        ? (st.participants > 1 ? "Ihr schenkt gemeinsam: " + joinNames(st.names) + "." : "Andere können sich bei Dir beteiligen.")
-        : joinNames(st.names) + (st.names.length > 1 ? " schenken das gemeinsam und freuen sich über weitere Beteiligung." : " schenkt das und freut sich über Beteiligung.")));
-    }
-    t.appendChild(body);
-
+    return b;
+  }
+  function actionsFor(w, st) {
     var actions = el("div", "actions");
     if (!me.owner) {
       if (st.mine) {
@@ -932,8 +943,105 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     }
     if (tileError[w.id]) { actions.appendChild(el("div", "tmsg", tileError[w.id])); }
-    t.appendChild(actions);
+    return actions;
+  }
+  function opens(node, w) {
+    node.classList.add("opens");
+    node.addEventListener("click", function () { openDetail(w); });
+  }
+  function tile(w) {
+    var st = stateOf(w);
+    var dimmed = (st.kind === "taken" && !st.mine) || st.kind === "reserved";
+    var t = el("article", "tile" + (dimmed ? " taken" : ""));
+    t.setAttribute("data-wish", w.id);
+
+    var pic = el("div", "pic");
+    picInto(pic, w);
+    opens(pic, w);
+    if (!me.owner) {
+      var b = badgeFor(st);
+      if (b) { pic.appendChild(b); }
+      pic.appendChild(heart(w));
+    }
+    t.appendChild(pic);
+
+    var body = el("div", "body");
+    if (w.category) { body.appendChild(el("div", "cat", w.category)); }
+    var h = el("h2");
+    var link = el("button", "titlelink", w.title);   // als Knopf, damit er auch per Tastatur erreichbar ist
+    link.type = "button";
+    link.addEventListener("click", function () { openDetail(w); });
+    h.appendChild(link);
+    body.appendChild(h);
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "price", priceText(w.price_eur)));
+    var more = el("button", "shop", "Details");
+    more.type = "button";
+    more.addEventListener("click", function () { openDetail(w); });
+    meta.appendChild(more);
+    body.appendChild(meta);
+    t.appendChild(body);
+    t.appendChild(actionsFor(w, st));
     return t;
+  }
+
+  // ---- Einzelansicht eines Wunsches ----
+  function statusText(st) {
+    if (st.mine && st.kind === "join") {
+      return st.participants > 1
+        ? "Ihr schenkt gemeinsam: " + joinNames(st.names) + ". Den Betrag klärt Ihr untereinander."
+        : "Von Dir zugesagt. Andere Gäste können sich bei Dir beteiligen.";
+    }
+    if (st.mine) { return "Von Dir zugesagt. Du schenkst das alleine."; }
+    if (st.kind === "join") {
+      return joinNames(st.names) + (st.names.length > 1 ? " schenken das gemeinsam und freuen sich" : " schenkt das und freut sich")
+        + " über weitere Beteiligung. Wer wie viel gibt, klärt Ihr untereinander.";
+    }
+    if (st.kind === "taken") { return st.mineExpired ? "Inzwischen hat sich jemand anderes diesen Wunsch gesichert." : "Dieser Wunsch ist schon vergeben."; }
+    if (st.kind === "reserved" && st.mineReserved) { return "Für Dich reserviert. Sag bitte innerhalb der Zeit zu, sonst wird der Wunsch wieder für alle freigegeben."; }
+    if (st.kind === "reserved") { return "Gerade hat jemand diesen Wunsch reserviert. Wird er nicht rechtzeitig zugesagt, ist er wieder frei."; }
+    return "Dieser Wunsch ist noch frei.";
+  }
+  function renderDetail() {
+    var box = $("detail");
+    box.textContent = "";
+    var w = null;
+    wishes.forEach(function (x) { if (x.id === detailId) { w = x; } });
+    if (!w) {
+      box.appendChild(el("p", "empty", "Diesen Wunsch gibt es nicht mehr."));
+      return;
+    }
+    var st = stateOf(w);
+    var d = el("article", "tile detail");
+    d.setAttribute("data-wish", w.id);
+    var pic = el("div", "pic");
+    picInto(pic, w);
+    if (!me.owner) {
+      var b = badgeFor(st);
+      if (b) { pic.appendChild(b); }
+      pic.appendChild(heart(w));
+    }
+    d.appendChild(pic);
+    var body = el("div", "body");
+    if (w.category) { body.appendChild(el("div", "cat", w.category)); }
+    body.appendChild(el("h1", "", w.title));
+    body.appendChild(el("div", "price", priceText(w.price_eur)));
+    if (w.description) { body.appendChild(el("p", "desc", w.description)); }
+    var url = safeUrl(w.shop_url);
+    if (url) {
+      var a = el("a", "shop", "Im Online-Shop ansehen");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      body.appendChild(a);
+    }
+    if (!me.owner) {
+      var sbox = el("div", "dstatus");
+      sbox.appendChild(el("div", "ptitle", "Stand"));
+      sbox.appendChild(el("p", "", statusText(st)));
+      body.appendChild(sbox);
+    }
+    d.appendChild(body);
+    d.appendChild(actionsFor(w, st));
+    box.appendChild(d);
   }
 
   // ---- Favoriten ----
@@ -945,7 +1053,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     h.innerHTML = HEART;
     h.setAttribute("aria-pressed", favs[w.id] ? "true" : "false");
     h.setAttribute("aria-label", favs[w.id] ? "Aus den Favoriten entfernen" : "Zu den Favoriten");
-    h.addEventListener("click", function () { toggleFav(w, h); });
+    h.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(w, h); });
     return h;
   }
   function toggleFav(w, h) {
@@ -1336,6 +1444,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   $("q-clear").addEventListener("click", function () { $("q").value = ""; query = ""; this.hidden = true; render(); $("q").focus(); });
   $("fab").addEventListener("click", function () { if (view === "basket") { window.scrollTo({ top: 0, behavior: "smooth" }); } else { setView("basket"); } });
   $("b-basket-back").addEventListener("click", function () { setView("catalog"); });
+  $("b-detail-back").addEventListener("click", function () {
+    if (history.state && history.state.wzDetail) { history.back(); } else { leaveDetail(); }
+  });
   $("overlay").addEventListener("click", function (e) {
     if (e.target === $("overlay") && sheetMode !== "done" && !sheetBusy) { closeSheet(sheetMode === "reserved"); }
   });
