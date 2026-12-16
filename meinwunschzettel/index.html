@@ -380,6 +380,15 @@ button.primary, button.secondary { border-radius: 999px; }
 .timer { background: #d6001c; color: #ffffff; }
 .timer.low .dot { animation-duration: 0.5s; }
 
+/* ---- Neuigkeiten beim gemeinsamen Schenken ---- */
+.news { margin: 0 0 16px; display: grid; gap: 8px; max-width: 560px; }
+.news[hidden] { display: none; }
+.nitem { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 16px; border-radius: 25px; background: #f2f2f2; font-size: 15px; line-height: 1.4; }
+.nitem .ndot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #d6001c; }
+.nitem .ntxt { flex: 1; min-width: 0; }
+.nitem button.link { flex: none; font-size: 14px; }
+.nitem button.nx { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #6c6c6c; font-size: 22px; line-height: 1; padding: 0; }
+
 </style>
 </head>
 <body class="intro">
@@ -450,6 +459,7 @@ button.primary, button.secondary { border-radius: 999px; }
   <section class="screen" id="s-home" hidden>
     <div id="v-catalog">
       <p id="home-intro"></p>
+      <div class="news" id="news-cat" role="status" hidden></div>
       <div class="tools" id="tools">
         <div class="toolseg" id="toolseg">
           <button class="toolbtn" id="b-filter" type="button" aria-label="Filtern und sortieren" aria-haspopup="true" aria-expanded="false">
@@ -504,6 +514,7 @@ button.primary, button.secondary { border-radius: 999px; }
         <button class="metab" data-tab="profile" type="button" role="tab">Profil</button>
       </div>
       <div id="p-gifts">
+        <div class="news" id="news-me" role="status" hidden></div>
         <p id="basket-intro"></p>
         <div id="basket-list"></div>
       </div>
@@ -892,6 +903,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     setChip();
     setView("catalog");
     loadCatalog();
+    pokeMail();   // holt liegen gebliebene Mails nach, falls jemand die Seite direkt nach dem Mitschenken geschlossen hat
   }
 
   // ---- Hinweis: Sprechblase, die sich nach fuenf Sekunden in den i-Knopf zurueckzieht ----
@@ -1016,11 +1028,45 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 
+  // ---- Neuigkeiten beim gemeinsamen Schenken ----
+  var news = [];
+  // Stoesst den Mailversand an. Was verschickt wird, entscheidet allein die Datenbank.
+  function pokeMail() {
+    try { db.functions.invoke("notify", { body: {} }).then(function () {}, function () {}); } catch (e) { /* Hinweis auf der Seite gibt es trotzdem */ }
+  }
+  function renderNews() {
+    ["news-cat", "news-me"].forEach(function (id) {
+      var box = $(id);
+      box.textContent = "";
+      news.forEach(function (n) {
+        var it = el("div", "nitem");
+        it.appendChild(el("span", "ndot"));
+        var txt = el("div", "ntxt", n.kind === "joined"
+          ? n.actor_name + " beteiligt sich an „" + n.wish_title + "“."
+          : n.actor_name + " ist bei „" + n.wish_title + "“ nicht mehr dabei.");
+        it.appendChild(txt);
+        var w = null;
+        wishes.forEach(function (x) { if (x.id === n.wish_id) { w = x; } });
+        if (w) { it.appendChild(button("link", "Ansehen", function () { openDetail(w); })); }
+        var x = button("nx", "×", function () {
+          news = news.filter(function (m) { return m.id !== n.id; });
+          renderNews();
+          db.rpc("dismiss_notices", { p_ids: [n.id] }).then(function () {}, function () {});
+        });
+        x.setAttribute("aria-label", "Hinweis schließen");
+        it.appendChild(x);
+        box.appendChild(it);
+      });
+      box.hidden = news.length === 0;
+    });
+  }
+
   function loadCatalog() {
     var w = db.from("wishes").select("id,title,category,description,price_eur,image_url,shop_url,sort_order").order("sort_order").order("title");
     var s = me.owner ? Promise.resolve({ data: [] }) : db.rpc("get_wish_status");
     var f = me.owner ? Promise.resolve({ data: [] }) : db.from("favorites").select("wish_id");
-    return Promise.all([w, s, f]).then(function (res) {
+    var n = me.owner ? Promise.resolve({ data: [] }) : db.rpc("get_my_notices");
+    return Promise.all([w, s, f, n]).then(function (res) {
       if (res[0].error) { msg("m-home", "Die Wünsche konnten nicht geladen werden. Lade die Seite bitte neu.", true); return; }
       msg("m-home", "");
       wishes = res[0].data || [];
@@ -1034,6 +1080,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         favs = {};
         (res[2].data || []).forEach(function (r) { favs[r.wish_id] = true; });
       }
+      if (res[3] && !res[3].error) { news = res[3].data || []; }
       render();
       refreshSheet();
     }).catch(function () {
@@ -1043,6 +1090,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function render() {
     renderFab();
+    renderNews();
     if (view === "basket") { renderBasket(); return; }
     if (view === "detail") { renderDetail(); return; }
     var grid = $("grid");
@@ -1471,6 +1519,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       sheetMode = "done";
       drawSheet();
+      if (fn === "join_wish") { pokeMail(); }
       return loadCatalog();
     }).catch(function () {
       sheetBusy = false;
@@ -1512,6 +1561,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     tileError = {}; withdrawAsk = null;
     db.rpc(fn, args).then(function (res) {
       if (res.error) { tileError[w.id] = explainAct(res.error); }
+      else if (fn === "withdraw_pledge") { pokeMail(); }
       return loadCatalog();
     }).catch(function () { tileError[w.id] = "Keine Verbindung. Versuch es bitte noch einmal."; render(); });
   }
@@ -1659,7 +1709,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     mailRow.appendChild(el("div", "ptitle", "Mailadresse"));
     var mailVal = el("div", "pval", "…");
     mailRow.appendChild(mailVal);
-    mailRow.appendChild(el("p", "small", "Mit dieser Adresse meldest Du Dich an. Ändern lässt sie sich hier noch nicht."));
+    mailRow.appendChild(el("p", "small", "Mit dieser Adresse meldest Du Dich an. An sie geht auch eine kurze Nachricht, wenn sich bei einem gemeinsamen Geschenk etwas ändert. Ändern lässt sie sich hier noch nicht."));
     box.appendChild(mailRow);
     db.auth.getSession().then(function (r) { mailVal.textContent = (r.data && r.data.session && r.data.session.user.email) || "unbekannt"; });
     var out = el("div", "prow");
