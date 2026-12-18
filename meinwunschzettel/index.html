@@ -525,6 +525,13 @@ body.legal-open { overflow: hidden; }
 .tour-row button.link { width: auto; margin: 0; padding: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .tour-hole, .tour-card { transition: none; } }
 
+/* Am Laptop hebt sich eine Kachel leicht ab, wenn die Maus darueber steht (nicht auf Touch-Geraeten) */
+@media (hover: hover) and (pointer: fine) {
+  .grid .tile { transition: transform 180ms ease, box-shadow 180ms ease; }
+  .grid .tile:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(0,0,0,0.10); }
+}
+@media (prefers-reduced-motion: reduce) { .grid .tile { transition: none; } .grid .tile:hover { transform: none; } }
+
 </style>
 </head>
 <body class="intro">
@@ -713,7 +720,7 @@ body.legal-open { overflow: hidden; }
   </article>
   <article id="l-datenschutz" hidden>
     <h1>Datenschutz</h1>
-    <p class="lstand">Stand: 16. Dezember 2026</p>
+    <p class="lstand">Stand: 18. Dezember 2026</p>
     <p>Dieser Wunschzettel ist eine private Seite für die Gäste meiner Feier. Hier steht, welche Daten dabei anfallen, wer sie sieht und wie Du sie wieder löschst.</p>
 
     <h2>1. Verantwortlich</h2>
@@ -722,7 +729,7 @@ body.legal-open { overflow: hidden; }
     <h2>2. Welche Daten anfallen</h2>
     <p><strong>Beim Aufruf der Seite.</strong> Die Dienste, die die Seite ausliefern und die Datenbank betreiben, erhalten technisch notwendige Zugriffsdaten, zum Beispiel Deine IP-Adresse, den Zeitpunkt und Angaben zu Deinem Browser. Ich werte diese Daten nicht aus. Es gibt keine Statistik, kein Tracking und keine Werbung.</p>
     <p><strong>Bei der Registrierung und Anmeldung.</strong> Deine Mailadresse und der Anzeigename, den Du wählst. An die Mailadresse geht bei jeder Anmeldung ein Einmalcode. Ein Passwort gibt es nicht.</p>
-    <p><strong>Bei der Nutzung.</strong> Deine Reservierungen, Zusagen und Beteiligungen, Deine Favoriten sowie die Nachrichten in der Glocke und ob Du sie als gelesen markiert hast.</p>
+    <p><strong>Bei der Nutzung.</strong> Deine Reservierungen, Zusagen und Beteiligungen, Deine Favoriten sowie die Nachrichten in der Glocke und ob Du sie als gelesen markiert hast. Außerdem wird an Deinem Konto vermerkt, ob Du die Einführung schon gesehen hast.</p>
     <p><strong>Im Kontaktformular.</strong> Betreff und Nachricht, dazu Dein Anzeigename und Deine Mailadresse, damit ich antworten kann. Die Anfrage wird gespeichert und mir als Mail zugestellt.</p>
     <p><strong>In Deinem Browser.</strong> Die Seite speichert Deine Anmeldung im lokalen Speicher des Browsers, damit Du angemeldet bleibst. Das ist für den Betrieb nötig. Cookies zu Werbe- oder Statistikzwecken werden nicht gesetzt.</p>
 
@@ -736,13 +743,13 @@ body.legal-open { overflow: hidden; }
 
     <h2>5. Dienstleister</h2>
     <ul>
-      <li><strong>Supabase</strong> (Supabase Inc., USA): Datenbank und Anmeldung. Die Daten liegen in einem Rechenzentrum in der EU (Irland).</li>
-      <li><strong>Brevo</strong> (Sendinblue SAS, Frankreich): Versand der Mails.</li>
-      <li><strong>GitHub Pages</strong> (GitHub Inc., USA): Auslieferung der Seite und der Bilder.</li>
-      <li><strong>Microsoft</strong>: mein Postfach, in dem Kontaktanfragen ankommen.</li>
-      <li><strong>STRATO</strong> (Deutschland): Verwaltung der Domain.</li>
+      <li><strong>Supabase</strong> (Supabase Pte. Ltd., Singapur, zur Unternehmensgruppe gehört die Supabase Inc., USA): Datenbank und Anmeldung. Die Daten liegen in einem Rechenzentrum in der EU (Irland).</li>
+      <li><strong>Brevo</strong> (Sendinblue SAS, Frankreich, in Deutschland die Brevo GmbH, Berlin): Versand der Mails.</li>
+      <li><strong>GitHub Pages</strong> (GitHub Inc., USA, und GitHub B.V., Niederlande): Auslieferung der Seite und der Bilder. GitHub speichert dabei Deine IP-Adresse zu Sicherheitszwecken.</li>
+      <li><strong>Microsoft</strong> (Microsoft Ireland Operations Limited, Irland): mein Postfach, in dem Kontaktanfragen ankommen.</li>
+      <li><strong>STRATO</strong> (STRATO GmbH, Berlin): Verwaltung der Domain.</li>
     </ul>
-    <p>Bei Anbietern mit Sitz in den USA lässt sich ein Zugriff von dort nicht ausschließen.</p>
+    <p>Bei Anbietern mit Sitz außerhalb der EU (USA, Singapur) lässt sich ein Zugriff von dort nicht ausschließen.</p>
 
     <h2>6. Mails</h2>
     <p>Du bekommst von dieser Seite nur zwei Arten von Mails: den Einmalcode zur Anmeldung und eine kurze Nachricht, wenn sich bei einem gemeinsamen Geschenk, an dem Du beteiligt bist, jemand beteiligt oder zurückzieht. Werbung gibt es nicht.</p>
