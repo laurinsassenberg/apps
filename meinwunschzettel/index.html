@@ -1230,7 +1230,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var last = (tourIdx === tourSteps.length - 1);
     if (s.hello) {
       card.appendChild(el("h2", "", "Herzlich willkommen, " + me.name + "."));
-      card.appendChild(el("p", "", "Wenn Du magst, zeige ich Dir kurz, wie mein Wunschzettel funktioniert. Ansonsten kannst Du loslegen."));
+      card.appendChild(el("p", "", "Wenn Du magst, zeige ich Dir kurz, wie mein Wunschzettel funktioniert."));
     } else {
       card.appendChild(el("div", "tour-step", tourIdx + " von " + (tourSteps.length - 1)));
       card.appendChild(el("p", "", s.text));
