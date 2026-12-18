@@ -1377,13 +1377,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     closeInboxMenu();
     markRead(ids);
   });
-  // Alle loeschen: erst der zweite Klick loescht, die Nachfrage faellt nach fuenf Sekunden zurueck
+  // Alle loeschen: loescht sofort, ohne Nachfrage
   $("inbox-clear").addEventListener("click", function () {
-    if (!clearAsk) {
-      clearAsk = true; $("inbox-clear").textContent = "Wirklich alle löschen?"; $("inbox-clear").classList.add("ask");
-      clearTimeout(clearTimer); clearTimer = setTimeout(function () { clearAsk = false; $("inbox-clear").textContent = "Alle löschen"; $("inbox-clear").classList.remove("ask"); }, 5000);
-      return;
-    }
     closeInboxMenu();
     news = []; readIds = {}; newsClearing = true;
     renderNews();
