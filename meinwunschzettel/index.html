@@ -506,6 +506,13 @@ body.legal-open { overflow: hidden; }
 .profile > .pval { padding: 2px 0 4px; }
 .profile > .pval[hidden], .profile > input[hidden] { display: none; }
 
+/* Platzhalter fuer Bereiche, die noch kommen (FAQ) */
+.soon { max-width: 440px; padding: 8px 0 24px; }
+.soon[hidden] { display: none; }
+.soon h2 { font-size: 20px; margin: 0 0 8px; }
+.soon p { margin: 0; color: #6c6c6c; }
+@media (max-width: 374px) { .metab { font-size: 14px; padding: 0 2px; } }
+
 </style>
 </head>
 <body class="intro">
@@ -638,6 +645,7 @@ body.legal-open { overflow: hidden; }
         <button class="metab on" data-tab="gifts" type="button" role="tab">Geschenke</button>
         <button class="metab" data-tab="favs" type="button" role="tab">Favoriten</button>
         <button class="metab" data-tab="profile" type="button" role="tab">Profil</button>
+        <button class="metab" data-tab="faq" type="button" role="tab">FAQ</button>
       </div>
       <div id="p-gifts">
         <p id="basket-intro"></p>
@@ -649,6 +657,10 @@ body.legal-open { overflow: hidden; }
         <div class="grid" id="fav-grid"></div>
       </div>
       <div id="profile" class="profile" hidden></div>
+      <div id="p-faq" class="soon" hidden>
+        <h2>Häufige Fragen</h2>
+        <p>Kommt bald.</p>
+      </div>
     </div>
   </section>
 
@@ -1200,7 +1212,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var detailId = null;      // Wunsch, dessen Einzelansicht offen ist
   var savedScroll = 0;      // Stelle im Katalog, an die "Zurück" fuehrt
   // ---- Persoenlicher Bereich: eine Seite mit drei Reitern ----
-  var TABS = { gifts: "Meine Geschenke", favs: "Meine Favoriten", profile: "Mein Profil" };
+  var TABS = { gifts: "Meine Geschenke", favs: "Meine Favoriten", profile: "Mein Profil", faq: "Häufige Fragen" };
   var meTab = "gifts";
   function openMe(tab) {
     meTab = me.owner ? "profile" : (TABS[tab] ? tab : "gifts");   // der Besitzer hat weder Geschenke noch Favoriten
@@ -2065,6 +2077,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $("p-gifts").hidden = (meTab !== "gifts");
     $("p-favs").hidden = (meTab !== "favs");
     $("profile").hidden = (meTab !== "profile");
+    $("p-faq").hidden = (meTab !== "faq");
     if (meTab === "favs") { renderFavs(); }
     else if (meTab === "profile") { renderProfile(); }
     else { renderGifts(); }
