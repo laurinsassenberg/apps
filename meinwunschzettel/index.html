@@ -498,6 +498,10 @@ body.legal-open { overflow: hidden; }
 .tile .badges { position: absolute; left: 16px; top: 16px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(100% - 32px); }
 .tile .badges .badge { position: static; max-width: 100%; }
 
+/* "Neu" oben rechts im Bild: grauer Balken fuer Wuensche, die seit der eigenen Registrierung dazugekommen sind */
+.tile .newtag { position: absolute; right: 16px; top: 16px; z-index: 1; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #6c6c6c; color: #ffffff; }
+.tile.gone .newtag { display: none; }
+
 </style>
 </head>
 <body class="intro">
@@ -1011,14 +1015,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return db.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
       if (!session) { return "s-start"; }
-      return db.from("profiles").select("display_name,is_blocked,is_owner").maybeSingle().then(function (r) {
+      return db.from("profiles").select("display_name,is_blocked,is_owner,created_at").maybeSingle().then(function (r) {
         if (r.error) {
           // Sitzung ungueltig oder Konto geloescht: sauber abmelden
           return db.auth.signOut().then(function () { return "s-start"; });
         }
         if (!r.data) { return "s-register"; }
         if (r.data.is_blocked) { return "s-blocked"; }
-        me = { name: r.data.display_name, owner: !!r.data.is_owner };
+        me = { name: r.data.display_name, owner: !!r.data.is_owner, since: Date.parse(r.data.created_at) || 0 };
         $("home-name").textContent = r.data.display_name;
         return "s-home";
       });
@@ -1439,7 +1443,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
 
   function loadCatalog() {
-    var w = db.from("wishes").select("id,title,category,description,price_eur,image_url,shop_url,sort_order").order("sort_order").order("title");
+    var w = db.from("wishes").select("id,title,category,description,price_eur,image_url,shop_url,sort_order,visible_since").order("sort_order").order("title");
     var s = me.owner ? Promise.resolve({ data: [] }) : db.rpc("get_wish_status");
     var f = me.owner ? Promise.resolve({ data: [] }) : db.from("favorites").select("wish_id");
     var n = me.owner ? Promise.resolve({ data: [] }) : db.rpc("get_my_inbox");
@@ -1561,6 +1565,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     node.classList.add("opens");
     node.addEventListener("click", function () { openDetail(w); });
   }
+  // "Neu": nach meiner Registrierung sichtbar geworden, hoechstens 7 Tage her und (noch) kein Favorit
+  var NEW_DAYS = 7;
+  function isNewWish(w) {
+    if (me.owner || !me.since || !w.visible_since || favs[w.id]) { return false; }
+    var t = Date.parse(w.visible_since);
+    if (isNaN(t) || t <= me.since) { return false; }
+    return (Date.now() - t) < NEW_DAYS * 86400000;
+  }
   function tile(w) {
     var st = stateOf(w);
     var dimmed = (st.kind === "taken" && !st.mine) || st.kind === "reserved";
@@ -1575,6 +1587,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!me.owner) {
       var b = badgeFor(st);
       if (b) { pic.appendChild(b); }
+      if (isNewWish(w)) { pic.appendChild(el("span", "newtag", "Neu")); }
       pic.appendChild(heart(w));
     }
     t.appendChild(pic);
@@ -1703,6 +1716,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     h.setAttribute("aria-pressed", on ? "true" : "false");
     h.setAttribute("aria-label", on ? "Aus den Favoriten entfernen" : "Zu den Favoriten");
     if (on) { h.classList.remove("beat"); void h.offsetWidth; h.classList.add("beat"); }
+    var tag = h.parentNode && h.parentNode.querySelector(".newtag");   // als Favorit gemerkt: "Neu" hat seinen Zweck erfuellt
+    if (on && tag) { tag.parentNode.removeChild(tag); }
     favBusy += 1;
     var q = on ? db.from("favorites").upsert({ wish_id: w.id }, { onConflict: "user_id,wish_id", ignoreDuplicates: true })
                : db.from("favorites").delete().eq("wish_id", w.id);
