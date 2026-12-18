@@ -502,6 +502,10 @@ body.legal-open { overflow: hidden; }
 .tile .newtag { position: absolute; right: 16px; top: 16px; z-index: 1; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #6c6c6c; color: #ffffff; }
 .tile.gone .newtag { display: none; }
 
+/* Profil: Name im Lesemodus als Text, Eingabefeld nur beim Bearbeiten */
+.profile > .pval { padding: 2px 0 4px; }
+.profile > .pval[hidden], .profile > input[hidden] { display: none; }
+
 </style>
 </head>
 <body class="intro">
@@ -2076,16 +2080,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function renderProfile() {
     var box = $("profile");
     if (box.childElementCount) { return; }      // nicht neu aufbauen, waehrend jemand tippt
-    var lab = el("label", "", "Anzeigename"); lab.setAttribute("for", "p-name");
+    var lab = el("label", "ptitle", "Anzeigename"); lab.setAttribute("for", "p-name");
     var inp = el("input"); inp.id = "p-name"; inp.type = "text"; inp.maxLength = 40; inp.autocomplete = "nickname"; inp.value = me.name;
     var hint = el("p", "small", me.owner
       ? "So wirst Du auf der Seite angesprochen."
       : "Unter diesem Namen sehen Dich die anderen Gäste.");
     var note = el("div", "msg"); note.setAttribute("role", "status");
-    var save = button("primary", "Namen speichern", function () {
+    // Lesemodus: Name als Text und "Name bearbeiten". Bearbeiten: Eingabefeld und "Namen speichern".
+    var shown = el("div", "pval", me.name);
+    var editing = false;
+    function mode(on) {
+      editing = on;
+      inp.hidden = !on; shown.hidden = on;
+      shown.textContent = me.name;
+      save.textContent = on ? "Namen speichern" : "Name bearbeiten";
+      save.className = on ? "primary" : "secondary";
+      if (on) { inp.value = me.name; inp.focus(); }
+    }
+    var save = button("secondary", "Name bearbeiten", function () {
+      if (!editing) { note.className = "msg"; note.textContent = ""; mode(true); return; }
       var name = inp.value.trim().replace(/\s+/g, " ");
       if (name.length < 1 || name.length > 40) { note.className = "msg err"; note.textContent = "Der Name braucht 1 bis 40 Zeichen."; return; }
-      if (name === me.name) { note.className = "msg"; note.textContent = "Das ist schon Dein Name."; return; }
+      if (name === me.name) { note.className = "msg"; note.textContent = ""; mode(false); return; }
       save.disabled = true; note.className = "msg"; note.textContent = "";
       db.auth.getSession().then(function (r) {
         var uid = r.data && r.data.session && r.data.session.user.id;
@@ -2095,12 +2111,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (res.error || !res.data) { note.className = "msg err"; note.textContent = "Der Name konnte nicht gespeichert werden. Versuch es bitte noch einmal."; return; }
         me.name = res.data.display_name;
         $("home-name").textContent = me.name;
-        inp.value = me.name;
+        mode(false);
         note.className = "msg"; note.textContent = "Gespeichert.";
         loadCatalog();
       }, function () { save.disabled = false; note.className = "msg err"; note.textContent = "Keine Verbindung. Versuch es bitte noch einmal."; });
     });
-    box.appendChild(lab); box.appendChild(inp); box.appendChild(hint); box.appendChild(save); box.appendChild(note);
+    inp.hidden = true;
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); save.click(); } });
+    box.appendChild(lab); box.appendChild(shown); box.appendChild(inp); box.appendChild(hint); box.appendChild(save); box.appendChild(note);
     var mailRow = el("div", "prow");
     mailRow.appendChild(el("div", "ptitle", "Mailadresse"));
     var mailVal = el("div", "pval", "…");
