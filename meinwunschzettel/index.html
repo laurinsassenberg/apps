@@ -1183,7 +1183,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var all = [
       { hello: true },
       { els: [t], anchor: t, radius: 40, text: "Jede Kachel ist ein Wunsch. Tipp auf das Bild oder auf „Details“, dann siehst Du mehr und kommst zum Online-Shop." },
-      { els: [act], anchor: t, radius: 999, text: "Damit reservierst Du den Wunsch für 10 Minuten und sagst ihn dann zu. Du entscheidest, ob Du allein schenkst oder andere mitschenken dürfen. Ich selbst sehe nicht, wer was schenkt." },
+      { els: [act], anchor: t, radius: 999, text: "Damit reservierst Du den Wunsch für 10 Minuten und sagst ihn dann zu. Gekauft oder bestellt wird dabei nichts: Die Seite ist ein reiner Katalog, das Geschenk besorgst Du selbst. Du entscheidest, ob Du allein schenkst oder andere mitschenken dürfen. Ich selbst sehe nicht, wer was schenkt." },
       { els: [heart], anchor: t, radius: 999, text: "Mit dem Herz merkst Du Dir Wünsche. Deine Favoriten siehst nur Du." },
       { els: [$("tools")], top: true, radius: 34, text: "Hier suchst, filterst und sortierst Du, zum Beispiel nach Preis oder nach Wünschen, die noch frei sind." },
       { els: [$("fab")], radius: 999, text: "Der Geschenkekorb bringt Dich in „Mein Bereich“. Dort findest Du Deine Zusagen, Beteiligungen und Favoriten und kannst Dein Profil bearbeiten." },
@@ -1339,7 +1339,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (view === "catalog") {
       return me.owner
         ? "So sehen Deine Gäste den Wunschzettel. Wer was reserviert oder zugesagt hat, bleibt für Dich unsichtbar."
-        : "Hier kannst Du Dir aussuchen, womit Du mir eine Freude machen möchtest. Was Du zusagst, sehen die anderen Gäste mit Deinem Namen als vergeben. Ich selbst sehe nicht, wer was schenkt.";
+        : "Hier kannst Du Dir aussuchen, womit Du mir eine Freude machen möchtest. Kaufen oder bestellen kannst Du auf dieser Seite nichts, sie ist ein reiner Katalog. Was Du zusagst, sehen die anderen Gäste mit Deinem Namen als vergeben. Ich selbst sehe nicht, wer was schenkt.";
     }
     if (view === "basket" && meTab === "favs") {
       return "Hier findest Du alle Wünsche, die Du mit einem Herz markiert hast. Deine Favoriten siehst nur Du, sie reservieren nichts.";
@@ -2012,7 +2012,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       for (var k = 0; k < 12; k += 1) { var d = el("i"); d.style.setProperty("--a", (k * 30) + "deg"); burst.appendChild(d); }
       s.appendChild(burst);
       s.appendChild(el("h3", "", "Zugesagt. Danke, " + me.name + "!"));
-      s.appendChild(el("p", "", "„" + w.title + "“ ist jetzt fest für Dich vergeben. Du findest das Geschenk jederzeit in „Mein Bereich“."));
+      s.appendChild(el("p", "", "„" + w.title + "“ ist jetzt fest für Dich vergeben. Bestellt ist damit noch nichts: Das Geschenk besorgst Du selbst, zum Beispiel über den Link zum Online-Shop. Du findest es jederzeit in „Mein Bereich“."));
       s.appendChild(button("primary", "Weitere Geschenke aussuchen", function () { closeSheet(true); }));
       var c0 = el("div", "center");
       c0.appendChild(button("link", "In „Mein Bereich“ ansehen", function () { closeSheet(true); openMe("gifts"); }));
